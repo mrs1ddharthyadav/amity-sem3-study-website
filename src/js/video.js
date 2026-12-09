@@ -246,7 +246,7 @@ S.scene=function(el,p){
     else if(a.kind==='frame'){const w=a.w||300,hh=a.h||200;body.innerHTML=`<rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" rx="22" fill="${a.fill||'#f4ece0'}" stroke="${a.stroke||'#b8ae9c'}" stroke-width="2.4" stroke-dasharray="${a.dash||'0'}"/><text class="ftext" x="${-w/2+16}" y="${-hh/2+26}" font-size="${a.size||17}" font-weight="800" fill="${a.tcolor||INK}"></text>`;G[a.id]={g,halo,body,t:body.querySelector('.ftext')};}
     else if(a.kind==='flow'||a.kind==='smoke'||a.kind==='heat'){G[a.id]={g,halo,body,parts:[]};if(a.color)body.style.color=a.color;}
     else{body.innerHTML=A[a.art]||'';if(a.color)body.style.color=a.color;
-      const lab=sv('text',{class:'alab',y:(a.ly!=null?a.ly:64),'text-anchor':'middle','font-size':a.lsize||16,'font-weight':700,fill:INK});g.appendChild(lab);
+      const lab=sv('text',{class:'alab',y:(a.ly!=null?a.ly:64),'text-anchor':'middle','font-size':Math.max(a.lsize||16,14/(a.s||1)),'font-weight':700,fill:INK});g.appendChild(lab);
       G[a.id]={g,halo,body,lab};}
     world.appendChild(g);});
   /* moving things along a path: positions depend only on time, so pausing and seeking freeze them */
@@ -279,7 +279,7 @@ S.scene=function(el,p){
         const fa=c.from||a.from,ta=c.to||a.to;const [x0,y0]=fa?(cur[fa]?[cur[fa].x+(a.dx0||0),cur[fa].y+(a.dy0||0)]:[0,0]):[a.x0,a.y0];
         const [x1,y1]=ta?(cur[ta]?[cur[ta].x+(a.dx1||0),cur[ta].y+(a.dy1||0)]:[0,0]):[a.x1,a.y1];
         o.g.setAttribute('transform','');
-        o.parts.forEach((q,k)=>{const ph=((T/per)+k/n)%1,e=ph;const arc=(a.arc||-60)*Math.sin(Math.PI*e);
+        o.parts.forEach((q,k)=>{const ph=((T/per)+k/n)%1,e=ph;const arc=(a.arc!=null?a.arc:-60)*Math.sin(Math.PI*e);
           const x=lerp(x0,x1,e)-(c.x||0)*0,y=lerp(y0,y1,e)+arc;const fade=Math.min(1,Math.min(e,1-e)*6);
           q.setAttribute('transform',`translate(${x} ${y}) scale(${a.ps||1})`);q.style.opacity=fade;});}
       else if(a.kind==='smoke'){const n=a.n||5,per=a.period||3;partsFor(o,a,n,()=>A.cloud);const v=Math.max(0,c.v);

@@ -174,6 +174,48 @@ A.cross='<circle r="18" fill="#c8553d" stroke="'+INK+'" stroke-width="2"/><path 
 A.arrow='<path d="M-40 0h70M18 -12l14 12-14 12" stroke="'+INK+'" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
 A.dot='<circle r="7" fill="currentColor"/>';
 A.doc='<path d="M-20 -26h28l12 12v40h-40z" fill="#fff" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M-12 -8h24M-12 2h24M-12 12h16" stroke="#b8ae9c" stroke-width="2.4" stroke-linecap="round"/>';
+
+const K=(d,f,w)=>'<path d="'+d+'" fill="'+(f||'none')+'" stroke="'+INK+'" stroke-width="'+(w||2.4)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+A.solar=K('M-40 10l12-34h68l-12 34z','#2f6fb0')+K('M-34 -7h68M-6 -24l-6 34M14 -24l-6 34','none',1.6)+K('M0 10v26M-16 36h32');
+A.wind=K('M0 40L-4 -20h8z','#fffdf8')+'<g>'+'<animateTransform attributeName="transform" type="rotate" from="0 0 -24" to="360 0 -24" dur="2.6s" repeatCount="indefinite"/>'+K('M0 -24l-6 -36 6 -2 4 38z','#fff')+K('M0 -24l34 14 -2 6 -34 -14z','#fff')+K('M0 -24l-28 24 -5 -4 31 -24z','#fff')+'</g><circle cy="-24" r="4" fill="'+INK+'"/>';
+A.paper=K('M-24 -30h36l12 12v48h-48z','#fff')+K('M-16 -14h28M-16 -4h28M-16 6h28M-16 16h18','none',1.8)+K('M-30 -24v54h46','none',1.8);
+A.printer=K('M-34 -6h68v30h-68z','#e9eef6')+K('M-20 -6v-26h40v26','#fff')+K('M-20 14h40v22h-40z','#fff')+'<circle cx="24" cy="4" r="3" fill="#3f8f5b"/>';
+A.car=K('M-44 14v-14l10-4 10-16h36l14 16 18 4v14z','#c8553d')+'<circle cx="-24" cy="16" r="9" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/><circle cx="24" cy="16" r="9" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>'+K('M-18 -4l6 -12h22l10 12z','#e0eaf4',1.8);
+A.plane=K('M-44 2l70 -4c10 0 16 4 16 6s-6 6-16 6l-70 -4z','#fff')+K('M-4 -2l-20 -26h10l26 26M-4 10l-20 26h10l26 -26M-40 2l-8 -14h8l8 12','#e0eaf4',2);
+A.laptop=K('M-30 -24h60v38h-60z','#e0eaf4')+K('M-40 14h80l-6 10h-68z','#fffdf8');
+A.videocall=K('M-38 -28h76v50h-76z','#e0eaf4')+'<circle cx="-16" cy="-8" r="7" fill="#f3d7b6" stroke="'+INK+'" stroke-width="2"/><circle cx="16" cy="-8" r="7" fill="#f3d7b6" stroke="'+INK+'" stroke-width="2"/>'+K('M-26 12a10 10 0 0 1 20 0M6 12a10 10 0 0 1 20 0','none',2)+K('M-10 34h20M0 22v12');
+A.bin=K('M-24 -22h48l-6 56h-36z','#8cc084')+K('M-30 -22h60M-8 -30h16','none')+'<g transform="translate(0 6) scale(.8)">'+K('M-8 -10l6 -8 6 8M10 0l4 9-10 1M-12 2l-6 8 10 2','none',2.2)+'</g>';
+A.globe='<circle r="32" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2.4"/>'+K('M-32 0h64M0 -32c14 16 14 48 0 64M0 -32c-14 16-14 48 0 64','none',1.8)+K('M-12 -18c6 4 2 10 10 10s6 10 0 14M14 6c4-4 12-2 12 4','#8cc084',1.6);
+A.truck=K('M-46 -18h52v32h-52z','#e9eef6')+K('M6 -6h22l12 12v8h-34z','#2f6fb0')+'<circle cx="-30" cy="18" r="8" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/><circle cx="22" cy="18" r="8" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>';
+A.phone=K('M-16 -30h32v60h-32z','#e0eaf4')+K('M-6 22h12','none',2.2);
+A.db=K('M-26 -26v52c0 7 52 7 52 0v-52','#e9eef6')+'<ellipse cy="-26" rx="26" ry="8" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>'+K('M-26 -6c0 7 52 7 52 0M-26 12c0 7 52 7 52 0','none',2);
+A.router=K('M-36 0h72v22h-72z','#e9eef6')+K('M-20 0l-8 -24M20 0l8 -24','none')+'<circle cx="-22" cy="11" r="3" fill="#3f8f5b"/><circle cx="-10" cy="11" r="3" fill="#3f8f5b"/><circle cx="2" cy="11" r="3" fill="#f2b33d"/>';
+A.lock=K('M-22 -4h44v36h-44z','#f2c14e')+K('M-14 -4v-12a14 14 0 0 1 28 0v12','none',3)+'<circle cy="12" r="4" fill="'+INK+'"/>';
+A.chart=K('M-34 30v-60M-34 30h68','none')+K('M-26 30v-20h12v20M-8 30v-36h12v36M10 30v-48h12v48','#8cc084',2);
+A.factory=A.plant;
+A.handshake=K('M-40 -6l16 -10 14 8 10-6 14 6 26 4M-40 -6l-6 16M46 -4l6 16','none',2.6)+K('M-24 8l10 8 6-4 8 8 8-6 10 8 10-8','#f3d7b6',2.2);
+A.money=K('M-34 -18h68v36h-68z','#b9dfb1')+'<circle r="10" fill="#fff" stroke="'+INK+'" stroke-width="2"/><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="'+INK+'">₹</text>';
+A.meterdial='<circle r="30" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>'+K('M-22 8a24 24 0 0 1 44 0','none',2)+'<g>'+'<animateTransform attributeName="transform" type="rotate" values="-60 0 4;60 0 4;-60 0 4" dur="3s" repeatCount="indefinite"/>'+K('M0 4L0 -20','none',3)+'</g><circle cy="4" r="4" fill="'+INK+'"/>';
+A.bulb=K('M-12 18h24M-8 26h16M0 -32a20 20 0 0 0-13 35c3 3 4 6 4 10h18c0-4 1-7 4-10A20 20 0 0 0 0 -32z','#fff4d6');
+A.clipboard=K('M-24 -28h48v62h-48z','#fff')+K('M-10 -34h20v10h-20z','#d8ccb6')+K('M-14 -8l4 4 8-8M-14 10l4 4 8-8M4 -6h12M4 12h12','none',2);
+A.cpu=K('M-24 -24h48v48h-48z','#e9eef6')+K('M-12 -12h24v24h-24z','#fff4d6',2)+K('M-14 -24v-8M0 -24v-8M14 -24v-8M-14 24v8M0 24v8M14 24v8M-24 -14h-8M-24 0h-8M-24 14h-8M24 -14h8M24 0h8M24 14h8','none',2);
+A.network=K('M-30 -20L0 0 30 -20M0 0v26M-30 -20L-30 20M30 -20l0 40','none',2)+'<circle cx="-30" cy="-20" r="9" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2.2"/><circle cx="30" cy="-20" r="9" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2.2"/><circle r="9" fill="#fff4d6" stroke="'+INK+'" stroke-width="2.2"/><circle cy="26" r="9" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2.2"/>';
+A.thermo=K('M-6 14v-40a6 6 0 0 1 12 0v40','#fff')+'<circle cy="22" r="11" fill="#c8553d" stroke="'+INK+'" stroke-width="2.4"/>'+K('M0 14v-24','none',5).replace(INK,'#c8553d');
+A.ac=K('M-40 -16h80v28h-80z','#fff')+K('M-30 4h60','none',1.8)+'<g class="blink">'+K('M-20 20q4 8 0 14M0 20q4 8 0 14M20 20q4 8 0 14','none',2).replace(INK,'#2f6fb0')+'</g>';
+A.shield=K('M0 -32l28 10v18c0 18-12 30-28 36-16-6-28-18-28-36v-18z','#b9dfb1')+K('M-10 0l6 7 14-14','none',3);
+A.star=K('M0 -28l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z','#f2c14e',2.2);
+A.drop=K('M0 -30c14 20 22 30 22 42a22 22 0 0 1-44 0c0-12 8-22 22-42z','#9cc3e6');
+A.mountain=K('M-46 30l30-50 14 20 12-30 36 60z','#d8ccb6')+K('M4 -30l-8 16 8-4 6 6z','#fff',1.6);
+A.book=K('M-30 -24h26c4 0 4 4 4 4v46c0-4-4-4-4-4h-26zM30 -24h-26c-4 0-4 4-4 4v46c0-4 4-4 4-4h26z','#fff4d6');
+A.bus=K('M-44 -24h88v40h-88z','#f2c14e')+K('M-36 -16h16v14h-16zM-14 -16h16v14h-16zM8 -16h16v14h-16z','#e0eaf4',1.8)+'<circle cx="-26" cy="18" r="8" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/><circle cx="26" cy="18" r="8" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>';
+A.field=K('M-44 24h88','none')+K('M-30 24v-20M-30 8c-8-4-10-12-10-16 6 0 10 6 10 16zM-30 4c8-4 10-12 10-16-6 0-10 6-10 16M0 24v-26M0 4c-8-4-10-12-10-16 6 0 10 6 10 16zM0 0c8-4 10-12 10-16-6 0-10 6-10 16M30 24v-20M30 8c-8-4-10-12-10-16 6 0 10 6 10 16zM30 4c8-4 10-12 10-16-6 0-10 6-10 16','#8cc084',2);
+A.magnify='<circle cx="-6" cy="-6" r="20" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2.6"/>'+K('M8 8l22 22','none',5);
+A.heart=K('M0 26C-30 6-34-12-22-22c8-6 18-2 22 6 4-8 14-12 22-6 12 10 8 28-22 48z','#e8838a');
+A.pencil=K('M-30 30l6-18 40-40 12 12-40 40z','#f2c14e')+K('M-24 12l12 12','none',2);
+A.landfill=K('M-46 26c10-30 30-40 46-40s36 10 46 40z','#b5a48a')+K('M-20 -2l8 4M10 -6l6 6M-4 10l10-2','none',2)+'<circle cx="-14" cy="12" r="4" fill="#c8553d"/><circle cx="18" cy="8" r="4" fill="#7a4fa0"/>';
+A.target='<circle r="30" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/><circle r="20" fill="#e8838a" stroke="'+INK+'" stroke-width="2"/><circle r="9" fill="#fff" stroke="'+INK+'" stroke-width="2"/>';
+A.rupee=A.coin;
+A.sky='<path d="M-22 10a12 12 0 0 1 2-23 16 16 0 0 1 30-3 11 11 0 0 1 12 18 9 9 0 0 1-6 8z" fill="#e0eaf4" stroke="'+INK+'" stroke-width="2"/>';
 A.user=A.person;
 window.SCENE_ART=A;
 
@@ -195,12 +237,14 @@ S.scene=function(el,p){
   /* build the drawing for each actor */
   const G={};
   p.actors.forEach(a=>{const g=sv('g',{class:'act'});
-    const halo=a.kind==='meter'?sv('rect',{x:-(a.w||200)/2-16,y:-36,width:(a.w||200)+32,height:(a.h||22)+66,rx:16,class:'halo'}):sv('circle',{r:(a.hr||62),class:'halo'});g.appendChild(halo);
+    const halo=a.kind==='meter'?sv('rect',{x:-(a.w||200)/2-16,y:-36,width:(a.w||200)+32,height:(a.h||22)+66,rx:16,class:'halo'}):(a.kind==='box'||a.kind==='frame')?sv('rect',{x:-(a.w||200)/2-12,y:-(a.h||60)/2-12,width:(a.w||200)+24,height:(a.h||60)+24,rx:20,class:'halo'}):sv('circle',{r:(a.hr||62),class:'halo'});g.appendChild(halo);
     const body=sv('g');g.appendChild(body);
     if(a.kind==='text'){const t=sv('text',{class:'stext','text-anchor':a.anchor||'middle','font-size':a.size||22,'font-weight':a.weight||700,fill:a.color||INK});body.appendChild(t);G[a.id]={g,halo,body,t};}
     else if(a.kind==='meter'){const w=a.w||200,hh=a.h||22;body.innerHTML=`<text class="mlab" x="${-w/2}" y="-10" font-size="15" font-weight="700" fill="${INK}"></text><rect x="${-w/2}" y="0" width="${w}" height="${hh}" rx="${hh/2}" fill="#efe6d4" stroke="${INK}" stroke-width="2"/><rect class="mfill" x="${-w/2}" y="0" height="${hh}" rx="${hh/2}" fill="${a.color||'#c8553d'}"/><rect x="${-w/2}" y="0" width="${w}" height="${hh}" rx="${hh/2}" fill="none" stroke="${INK}" stroke-width="2"/><text class="mval" x="${w/2}" y="${hh+18}" text-anchor="end" font-size="15" font-weight="800" fill="${INK}"></text>`;G[a.id]={g,halo,body,lab:body.querySelector('.mlab'),fill:body.querySelector('.mfill'),val:body.querySelector('.mval'),w};}
     else if(a.kind==='box'){body.innerHTML=`<rect x="${-(a.w||200)/2}" y="${-(a.h||60)/2}" width="${a.w||200}" height="${a.h||60}" rx="14" fill="${a.fill||'#fff'}" stroke="${a.stroke||INK}" stroke-width="2.4"/><text class="btext" y="${a.sub?-4:6}" text-anchor="middle" font-size="${a.size||19}" font-weight="800" fill="${INK}"></text><text class="bsub" y="18" text-anchor="middle" font-size="13.5" fill="#6b6672"></text>`;G[a.id]={g,halo,body,t:body.querySelector('.btext'),sub:body.querySelector('.bsub')};}
-    else if(a.kind==='flow'||a.kind==='smoke'||a.kind==='heat'){G[a.id]={g,halo,body,parts:[]};}
+    else if(a.kind==='line'){const d='M'+a.pts.map(q=>q.join(' ')).join('L');body.innerHTML=`<path d="${d}" pathLength="1" fill="none" stroke="${a.color||INK}" stroke-width="${a.width||4}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1" ${a.dash?'':''}/>`;G[a.id]={g,halo,body,path:body.firstChild};}
+    else if(a.kind==='frame'){const w=a.w||300,hh=a.h||200;body.innerHTML=`<rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" rx="22" fill="${a.fill||'#f4ece0'}" stroke="${a.stroke||'#b8ae9c'}" stroke-width="2.4" stroke-dasharray="${a.dash||'0'}"/><text class="ftext" x="${-w/2+16}" y="${-hh/2+26}" font-size="${a.size||17}" font-weight="800" fill="${a.tcolor||INK}"></text>`;G[a.id]={g,halo,body,t:body.querySelector('.ftext')};}
+    else if(a.kind==='flow'||a.kind==='smoke'||a.kind==='heat'){G[a.id]={g,halo,body,parts:[]};if(a.color)body.style.color=a.color;}
     else{body.innerHTML=A[a.art]||'';if(a.color)body.style.color=a.color;
       const lab=sv('text',{class:'alab',y:(a.ly!=null?a.ly:64),'text-anchor':'middle','font-size':a.lsize||16,'font-weight':700,fill:INK});g.appendChild(lab);
       G[a.id]={g,halo,body,lab};}
@@ -223,10 +267,12 @@ S.scene=function(el,p){
     p.actors.forEach(a=>{const c=cur[a.id],o=G[a.id];
       o.g.setAttribute('transform',`translate(${c.x} ${c.y}) rotate(${c.r}) scale(${Math.max(0.001,c.s)})`);
       o.g.style.opacity=Math.max(0,Math.min(1,c.o));o.g.style.display=c.o<=0.01?'none':'';
-      o.halo.style.opacity=c.hl*0.9;if(a.kind!=='meter')o.halo.setAttribute('r',(a.hr||62)*(1+0.06*Math.sin(T*4)));
+      o.halo.style.opacity=c.hl*0.9;if(o.halo.tagName==='circle')o.halo.setAttribute('r',(a.hr||62)*(1+0.06*Math.sin(T*4)));
       if(a.kind==='text'){o.t.innerHTML=c.text!=null?c.text:'';if(c.color)o.t.setAttribute('fill',c.color);}
       else if(a.kind==='meter'){o.fill.setAttribute('width',Math.max(0,Math.min(1,c.v))*o.w);o.lab.textContent=c.label||'';o.val.textContent=c.text||'';if(c.color)o.fill.setAttribute('fill',c.color);}
       else if(a.kind==='box'){o.t.textContent=c.text||'';o.sub.textContent=c.sub||'';}
+      else if(a.kind==='frame'){o.t.textContent=c.text||'';}
+      else if(a.kind==='line'){o.path.style.strokeDashoffset=1-Math.max(0,Math.min(1,c.v));if(c.color)o.path.setAttribute('stroke',c.color);}
       else if(a.kind==='flow'){/* things travel from one actor to another */
         const n=a.n||5,per=a.period||2.2,art=c.art||a.art||'coin';
         partsFor(o,a,n,()=>A[art]||A.dot);

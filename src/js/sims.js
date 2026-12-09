@@ -81,7 +81,36 @@ S.flow=function(el,p){
     if(st.info){info.style.display='';info.innerHTML='<b class="ttl">'+st.info[0]+'</b>'+st.info[1];}else info.style.display='none';
     if(st.token&&!anim)tokens(st.token,true);
   }
-  player(box,p.steps.length,render,{dwell:p.dwell});
+  /* --- video feel: a camera that glides to what the caption talks about, and dots that flow along active arrows --- */
+  const RMf=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let vb=[0,0,W,H],camRaf=0;
+  function camTarget(i){const st=p.steps[i];if(p.camera===false||st.cam==='all')return [0,0,W,H];
+    if(Array.isArray(st.cam))return st.cam;
+    const ids=new Set((st.hi||[]).filter(id=>N[id]&&!((N[id].n.at||0)>i)));
+    (Array.isArray(st.token)?st.token:st.token?[st.token]:[]).forEach(t=>{if(N[t.from])ids.add(t.from);if(t.to&&N[t.to])ids.add(t.to);});
+    if(!ids.size)return [0,0,W,H];
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(id=>{const n=N[id].n,w=(n.shape==='circle'?n.w:n.w)||110,hh=n.shape==='circle'?w:(n.h||52);x0=Math.min(x0,n.x-w/2);x1=Math.max(x1,n.x+w/2);y0=Math.min(y0,n.y-hh/2);y1=Math.max(y1,n.y+hh/2);});
+    const pad=60;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+    const fit=()=>{let w=Math.max(x1-x0,(y1-y0)*W/H,W*(p.minZoom||0.66));const hh=w*H/W;let cx=(x0+x1)/2-w/2,cy=(y0+y1)/2-hh/2;cx=Math.max(0,Math.min(W-w,cx));cy=Math.max(0,Math.min(H-hh,cy));return [cx,cy,w,hh];};
+    let v=fit();
+    /* never cut a box in half: grow the view until every box it touches is fully inside */
+    for(let it=0;it<4&&v[2]<=W*0.9;it++){let grew=false;p.nodes.forEach(n=>{if((n.at||0)>i)return;const w=n.w||110,hh=n.shape==='circle'?w:(n.h||52),a=n.x-w/2,b=n.y-hh/2,c=n.x+w/2,d=n.y+hh/2;
+      const touch=c>v[0]&&a<v[0]+v[2]&&d>v[1]&&b<v[1]+v[3],inside=a>=v[0]+4&&c<=v[0]+v[2]-4&&b>=v[1]+4&&d<=v[1]+v[3]-4;
+      if(touch&&!inside){x0=Math.min(x0,a-24);x1=Math.max(x1,c+24);y0=Math.min(y0,b-24);y1=Math.max(y1,d+24);grew=true;}});if(!grew)break;v=fit();}
+    if(v[2]>W*0.9)return [0,0,W,H];return v;}
+  function camTo(i,anim){cancelAnimationFrame(camRaf);const a=vb.slice(),b=camTarget(i);
+    if(!anim||RMf){vb=b;svg.setAttribute('viewBox',b.join(' '));return;}
+    const t0=performance.now(),D=1100;const fr=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;vb=a.map((v,j)=>v+(b[j]-v)*e);svg.setAttribute('viewBox',vb.join(' '));if(k<1)camRaf=requestAnimationFrame(fr);};camRaf=requestAnimationFrame(fr);}
+  const gP=sv('g',{class:'flowdots'});svg.insertBefore(gP,gN);let dotsRaf=0,curI=0;
+  function dots(){cancelAnimationFrame(dotsRaf);gP.innerHTML='';if(RMf)return;const st=p.steps[curI];
+    const list=(st.hiE||[]).map(k=>k.split('>')).filter(([a,b])=>N[a]&&N[b]);if(!list.length)return;
+    const items=[];list.forEach(([a,b])=>{for(let k=0;k<3;k++){const c=sv('circle',{r:4.5,class:'fdot'});gP.appendChild(c);items.push({c,a:N[a].n,b:N[b].n,k});}});
+    const fr=now=>{if(!svg.isConnected)return;const T=now/1000;items.forEach(it=>{const ph=(T/1.7+it.k/3)%1;it.c.setAttribute('cx',it.a.x+(it.b.x-it.a.x)*ph);it.c.setAttribute('cy',it.a.y+(it.b.y-it.a.y)*ph);it.c.style.opacity=Math.min(1,Math.min(ph,1-ph)*5);});dotsRaf=requestAnimationFrame(fr);};dotsRaf=requestAnimationFrame(fr);}
+  const render0=render;
+  function render2(i,anim){render0(i,anim);curI=i;camTo(i,true);dots();
+    const st=p.steps[i];(Array.isArray(st.token)?st.token:st.token?[st.token]:[]).forEach(t=>{const o=N[t.to||t.from];if(!o)return;setTimeout(()=>{o.g.classList.add('bump');setTimeout(()=>o.g.classList.remove('bump'),500);},950);});}
+  S.player(box,p.steps.length,render2,{dwell:p.dwell,texts:p.steps.map(s=>{const d=document.createElement('div');d.innerHTML=s.caption||'';return d.textContent.replace(/\s+/g,' ').trim();}),clickStage:svg});
+  camTo(0,false);
 };
 
 /* ---------- TRACE: step through code, watch stack variables and heap objects change ---------- */
@@ -119,7 +148,7 @@ S.trace=function(el,p){
     if(st.ex)html+='<div class="var" style="background:#ffe3e3;border-color:#ffa8a8"><span class="nm">⚠ '+esc(st.ex)+'</span></div>';
     mem.innerHTML=html;con.textContent=st.out;cap.innerHTML=st.note||'';
   }
-  player(box,states.length,render,{dwell:p.dwell||3000});
+  S.player(box,states.length,render,{dwell:p.dwell||3000,texts:states.map(x=>{const d=document.createElement('div');d.innerHTML=x.note||'';return d.textContent.replace(/\s+/g,' ').trim();})});
 };
 
 /* ---------- MODEL: sliders / toggles -> live outputs, bars and a picture ---------- */
@@ -205,7 +234,7 @@ S.join=function(el,p){
     C=compute(type);inner=new Set(compute('INNER').out.map(key));
     const steps=C.steps.concat([{final:true}]);
     if(pl){pl.el.remove();}
-    pl=player(box,steps.length,i=>render(steps,i),{dwell:p.dwell||2200});box.appendChild(cap);}
+    pl=S.player(box,steps.length,i=>render(steps,i),{dwell:p.dwell||2200});box.appendChild(cap);}
   function render(steps,i){const st=steps[i];const shown=st.final?C.out.length:st.n;
     const usedL=new Set(C.out.filter(x=>x.r!=null).map(x=>x.l));const usedR=new Set(C.out.filter(x=>x.l!=null).map(x=>x.r));
     two.innerHTML=tableHTML(L,'L',st.final?{l:null,r:null}:st,st.final?usedL:null)+tableHTML(R,'R',st,usedR);
@@ -343,7 +372,7 @@ S.objlab=function(el,p){
 
 /* ---------- SLIDES: step through HTML frames (tables, text) with captions ---------- */
 S.slides=function(el,p){const box=h('div',{class:'sim'});el.appendChild(box);const stage=h('div',{style:'padding:14px;min-height:'+(p.minh||220)+'px;background:#fbfcfe;overflow:auto'});box.appendChild(stage);const cap=h('div',{class:'cap'});box.appendChild(cap);
-  player(box,p.steps.length,i=>{stage.innerHTML='<div style="animation:pop .35s">'+p.steps[i].html+'</div>';cap.innerHTML=p.steps[i].caption||'';},{dwell:p.dwell||3200});};
+  S.player(box,p.steps.length,i=>{stage.innerHTML='<div style="animation:pop .35s">'+p.steps[i].html+'</div>';cap.innerHTML=p.steps[i].caption||'';},{dwell:p.dwell||3200,texts:p.steps.map(x=>{const d=document.createElement('div');d.innerHTML=x.caption||'';return d.textContent.replace(/\s+/g,' ').trim();})});};
 
 window.SIMS=S;
 })();

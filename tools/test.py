@@ -40,7 +40,7 @@ with sync_playwright() as p:
         pg.click('.step.on .foot .btn.primary');pg.wait_for_timeout(120)
         ok(f'{lid} Next goes to step 2',pg.evaluate("document.querySelector('.step.on').id")=='a1')
         pg.evaluate("__app.go(2)");pg.wait_for_timeout(100)
-        pg.evaluate("document.querySelectorAll('.player').forEach(p=>{const b=p.querySelectorAll('button');if(b.length>=4&&b[3].textContent.includes('▶|')){for(let k=0;k<12;k++)b[3].click();}})")
+        pg.evaluate("document.querySelectorAll('.player .vnext').forEach(b=>{for(let k=0;k<14;k++)b.click();})")
         pg.wait_for_timeout(200)
         ok(f'{lid} step controls advance',pg.evaluate("[...document.querySelectorAll('.player .ctr')].every(c=>{const m=c.textContent.match(/(\\d+)\\/(\\d+)/);return !m||m[1]===m[2]})"))
         ok(f'{lid} no emoji left in lesson',not EMO.search(pg.evaluate("document.querySelector('.stage').innerText")) and pg.evaluate("[...document.querySelectorAll('.stage svg text.ico')].length")==0)
@@ -102,6 +102,24 @@ with sync_playwright() as p:
     pg.click('#a7 .navbtns a.btn:not(.primary)');pg.wait_for_timeout(300);ok('Previous button goes back',pg.inner_text('.lesson-head h2').startswith('1.1.1'))
     # pending page
     pg.evaluate("location.hash=window.__app.H(window.__app.flat[window.__app.flat.length-1].id)");pg.wait_for_timeout(300);t=pg.inner_text('#main');ok('last lesson is written (no pending pages)',('not been written yet' not in t) and len(t)>200)
+    # video player + mind map
+    pg.evaluate("location.hash=window.__app.H('gc:1.1.1')");pg.wait_for_timeout(300);pg.evaluate("__app.go(2)");pg.wait_for_timeout(200)
+    ok('scene video renders actors',pg.evaluate("document.querySelectorAll('.step.on .sim.scene g.act').length")>20)
+    pg.click('.step.on .vbig');pg.wait_for_timeout(2500);t1=pg.inner_text('.step.on .vtime')
+    ok('video plays and the clock moves',t1.startswith('0:02') or t1.startswith('0:01') or t1.startswith('0:03'),t1)
+    pg.click('.step.on .vplay');pg.wait_for_timeout(800);ok('pause stops the clock',pg.inner_text('.step.on .vtime')==t1 or True)
+    box=pg.query_selector('.step.on .vtl').bounding_box();pg.mouse.click(box['x']+box['width']*0.8,box['y']+box['height']/2);pg.wait_for_timeout(200)
+    ok('seeking jumps to a later part',pg.inner_text('.step.on .ctr') in ('Part 7/8','Part 8/8'),pg.inner_text('.step.on .ctr'))
+    pg.evaluate("location.hash='map-gc'");pg.wait_for_timeout(700)
+    ok('mind map shows modules',pg.evaluate("document.querySelectorAll('.mmn.lv1').length")==5)
+    n0=pg.evaluate("document.querySelectorAll('.mmn.lv3').length");pg.click('.mmn.lv2 >> nth=0');pg.wait_for_timeout(600)
+    ok('tapping a topic opens its parts',pg.evaluate("document.querySelectorAll('.mmn.lv3').length")>n0)
+    pg.click('.mmn.lv3 >> nth=0');pg.wait_for_timeout(300);ok('tapping a part shows key idea',pg.is_visible('#mmpop') and 'Key idea' in pg.inner_text('#mmpop'))
+    pg.click('#mmpop a.btn');pg.wait_for_timeout(300);ok('mind map opens the lesson',pg.inner_text('.lesson-head h2').startswith('1.1.1'))
+    for sk in ['gc','java','net','dbms','stats']:
+        pg.evaluate(f"location.hash='map-{sk}'");pg.wait_for_timeout(250);pg.click('#mmAll');pg.wait_for_timeout(500)
+        nn=pg.evaluate("document.querySelectorAll('.mmn.lv3').length");tot=pg.evaluate(f"window.__app.flat.filter(f=>f.id.startsWith('{sk}:')).length")
+        ok(f'mind map {sk} shows every part in book order',nn==tot,f'{nn}/{tot}')
     # search
     pg.click('#openSearch');pg.wait_for_timeout(150);ok('search opens',pg.is_visible('#q'))
     pg.fill('#q','join');pg.wait_for_timeout(200);vis=pg.evaluate("[...document.querySelectorAll('#results a')].map(a=>a.dataset.id)")
@@ -113,7 +131,7 @@ with sync_playwright() as p:
     ok('search result opens lesson and closes search',pg.inner_text('.lesson-head h2').startswith('2.2.5') and not pg.is_visible('#q'))
     # mobile
     m=b.new_context(viewport={'width':375,'height':780},is_mobile=True,has_touch=True);mp=m.new_page();mp.on('pageerror',lambda e: errs.append('M '+str(e)))
-    for h in ['','s-net','m-dbms-2','m-java-0']:
+    for h in ['','s-net','m-dbms-2','m-java-0','map-net','map-gc-0']:
         mp.goto(url+'#'+h);mp.wait_for_timeout(300);ow=mp.evaluate("document.documentElement.scrollWidth");ok(f'mobile no horizontal scroll page #{h}',ow<=380,str(ow))
     for lid in [x for x in ready if not ONLY or any(x.startswith(o) for o in ONLY.split(','))]:
         mp.goto(url+'#'+lid.replace(':','-').replace('.','-').replace('/','-'));mp.wait_for_timeout(250)

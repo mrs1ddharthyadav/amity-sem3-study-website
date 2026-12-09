@@ -57,7 +57,8 @@ function route(){
   const raw=decodeURIComponent(location.hash.slice(1));
   main.classList.remove('enter');void main.offsetWidth;if(!RM)main.classList.add('enter');
   let m;
-  if((m=/^s-(\w+)$/.exec(raw))&&subjOf(m[1])){cur=null;subjectPage(subjOf(m[1]));}
+  if((m=/^map-(\w+?)(?:-(\d+))?$/.exec(raw))&&subjOf(m[1])){cur=null;mindMap(subjOf(m[1]),m[2]!=null&&subjOf(m[1]).modules[+m[2]]?+m[2]:null);}
+  else if((m=/^s-(\w+)$/.exec(raw))&&subjOf(m[1])){cur=null;subjectPage(subjOf(m[1]));}
   else if((m=/^m-(\w+)-(\d+)$/.exec(raw))&&subjOf(m[1])&&subjOf(m[1]).modules[+m[2]]){cur=null;modulePage(subjOf(m[1]),+m[2]);}
   else{const f=bySlug[raw]||byId[raw.replace(/^\//,'')];
     if(f){cur=f.id;st.last=f.id;save();lessonPage(f);}else{cur=null;home();}}
@@ -86,7 +87,7 @@ function home(){setSubj(null);crumbs([]);
 /* ---------- subject ---------- */
 function subjectPage(sj){setSubj(sj.key);crumbs([['Home','#'],[SHORT[sj.key],null]]);
   const all=flat.filter(f=>f.subj===sj),c=count(all);
-  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p></div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
+  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p><p><a class="btn" href="#map-${sj.key}">See the whole subject as a mind map ${I('right',18)}</a></p></div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
   sj.modules.forEach((m,mi)=>{const mc=count(all.filter(f=>f.mod===m));
     s+=`<a class="mod" href="#m-${sj.key}-${mi}"><div class="rn">${roman(m,mi)}</div><div><h3>${esc(modTitle(m))}${m.note?' <span class="flag">check title</span>':''}</h3><div class="meta">${plural(m.topics.length,'topic')} · ${mc.n} subtopics${mc.r?` · <span class="ready">${plural(mc.r,'lesson')} ready</span>`:''}</div>${bar(100*mc.d/mc.n)}</div><span class="arrow">${I('right',22)}</span></a>`;});
   main.innerHTML=s+'</div>';}
@@ -100,7 +101,7 @@ function modulePage(sj,mi){setSubj(sj.key);const m=sj.modules[mi];
   const all=flat.filter(f=>f.subj===sj&&f.mi===mi),c=count(all);
   const okey='mod:'+sj.key+mi;let open=st.open[okey];
   if(open==null){const l=st.last&&byId[st.last];open=l&&l.subj===sj&&l.mi===mi?l.ti:Math.max(0,m.topics.findIndex(t=>t.subs.some(x=>!st.done[x.id])));}
-  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p></section><div class="topics">`;
+  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p><p style="margin:12px 0 0"><a class="btn ghost" href="#map-${sj.key}-${mi}">Mind map of this module</a></p></section><div class="topics">`;
   m.topics.forEach((t,ti)=>{const tc=count(all.filter(f=>f.ti===ti));
     s+=`<div class="topic${ti===open?' open':''}" data-ti="${ti}"><button aria-expanded="${ti===open}"><span class="tn">${esc(t.num)}</span><span><h3>${esc(t.name)}</h3><span class="meta">${plural(tc.n,'part')}${tc.r?' · '+tc.r+' ready':''}${tc.d?' · '+tc.d+' studied':''}</span></span><span class="chev">${I('down',22)}</span></button>
     <div class="subs"><div><ol>${flat.filter(f=>f.subj===sj&&f.mi===mi&&f.ti===ti).map(subRow).join('')}</ol></div></div></div>`;});
@@ -254,6 +255,72 @@ function renderQuiz(el,qs,id,onEnd){
     score.textContent=Object.keys(res).length?n+' of '+qs.length+' answered correctly so far.':'';
     if(live&&n===qs.length&&!celebrated){celebrated=true;const f1=Object.values(first).filter(Boolean).length;toast('All '+qs.length+' correct'+(Object.keys(first).length===qs.length?' ('+f1+' on the first try)':'')+'.');}}
   show(0);upd(false);
+}
+
+/* ---------- mind map: subject > modules > topics > parts, in book order ---------- */
+const MMC=['#3f8f5b','#2f6fb0','#c8553d','#7a4fa0','#b07d12','#0b7285'];
+function wrapTxt(t,n){const w=String(t).split(/\s+/),out=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>n&&l){out.push(l);l=x;}else l=(l+' '+x).trim();});if(l)out.push(l);if(out.length>3){out.length=3;out[2]=out[2].replace(/.{0,2}$/,'…');}return out;}
+function keyIdea(id){const L=LES[id];if(!L||!L.core)return '';const d=document.createElement('div');d.innerHTML=L.core;let t=d.textContent.replace(/\s+/g,' ').trim();const m=/^(.{40,260}?[.!?])\s/.exec(t+' ');return m?m[1]:t.slice(0,240)+(t.length>240?'…':'');}
+function mindMap(sj,focus){setSubj(sj.key);crumbs([['Home','#'],[SHORT[sj.key],'#s-'+sj.key],['Mind map',null]]);
+  const open=new Set();if(focus!=null){open.add('m'+focus);sj.modules[focus].topics.forEach((t,ti)=>open.add('t'+focus+'-'+ti));}else sj.modules.forEach((m,mi)=>open.add('m'+mi));
+  const last=st.last&&byId[st.last]&&byId[st.last].subj===sj?st.last:null;
+  main.innerHTML=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · ${sj.code}</p><h1>Mind map</h1><p class="lead" style="margin:0">The whole subject on one page, in book order. Tap a module or topic to open or close it. Tap a part to see its key idea and open its lesson.</p></section>
+  <div class="mmbar"><div class="chips">${sj.modules.map((m,mi)=>`<button data-m="${mi}" class="${focus===mi?'on':''}">Module ${roman(m,mi)}</button>`).join('')}<button data-m="all" class="${focus==null?'on':''}">All modules</button></div>
+  <div class="acts"><button class="btn ghost" id="mmAll">Open everything</button><button class="btn ghost" id="mmNone">Close all</button></div></div>
+  <div class="mm" id="mm"><svg id="mmsvg"></svg><div class="mmpop" id="mmpop" hidden></div></div>
+  <p class="mmlegend"><span class="lg done"></span> studied <span class="lg"></span> not yet${last?' <span class="lg here"></span> where you left off':''}</p>`;
+  const svg=document.getElementById('mmsvg'),box=document.getElementById('mm'),pop=document.getElementById('mmpop');
+  const NS='http://www.w3.org/2000/svg';const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const gE=mk('g',{}),gN=mk('g',{});svg.append(gE,gN);
+  const COLX=[8,166,390,656],WID=[146,208,250,282];
+  /* build the tree */
+  const root={key:'r',lv:0,lines:wrapTxt(sj.name,16),kids:[]};
+  sj.modules.forEach((m,mi)=>{if(focus!=null&&mi!==focus)return;const M={key:'m'+mi,lv:1,c:MMC[mi%MMC.length],lines:wrapTxt('Module '+roman(m,mi)+': '+modTitle(m),24),kids:[],mi};root.kids.push(M);
+    m.topics.forEach((t,ti)=>{const T={key:'t'+mi+'-'+ti,lv:2,c:M.c,lines:wrapTxt(t.num+' '+t.name,29),kids:[]};M.kids.push(T);
+      t.subs.forEach(x=>T.kids.push({key:x.id,lv:3,c:M.c,id:x.id,lines:wrapTxt(x.num+' '+x.name,33),kids:[]}));});});
+  const els=new Map();
+  function layout(){let y=16;const pos=[];
+    function hgt(n){return 16+n.lines.length*17;}
+    function place(n,parent){n.h=hgt(n);n.x=COLX[n.lv];n.w=WID[n.lv];const showKids=n.lv===0||open.has(n.key);
+      if(showKids&&n.kids.length){n.kids.forEach(k=>place(k,n));const a=n.kids[0],b=n.kids[n.kids.length-1];n.cy=(a.cy+b.cy)/2;}
+      else{n.cy=y+n.h/2;y+=n.h+(n.lv===3?8:14);}
+      pos.push(n);n.vis=true;n.parent=parent;}
+    place(root,null);return {pos,H:y+10};}
+  function nodeEl(n){let o=els.get(n.key);if(o)return o;
+    const g=mk('g',{class:'mmn lv'+n.lv+(n.id&&st.done[n.id]?' done':'')+(n.id&&n.id===last?' here':''),tabindex:0,role:'button'});
+    const r=mk('rect',{x:0,y:0,width:n.w,rx:n.lv===3?9:12});if(n.lv>0){r.style.stroke=n.c;if(n.lv===1)r.style.fill=n.c;}
+    g.appendChild(r);n.lines.forEach((l,k)=>{const t=mk('text',{x:n.lv===3?30:14,y:8+17*(k+1)-4});t.textContent=l;g.appendChild(t);});
+    if(n.lv===3){const c=mk('circle',{cx:15,cy:0,r:6,class:'st'});g.appendChild(c);}
+    if(n.kids.length&&n.lv>0){const b=mk('text',{class:'cnt',x:n.w-12,y:0,'text-anchor':'end'});g.appendChild(b);}
+    gN.appendChild(g);o={g,r};els.set(n.key,o);
+    const act=()=>{if(n.lv===3)showPop(n);else if(n.lv>0){open.has(n.key)?open.delete(n.key):open.add(n.key);draw();}};
+    g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+    return o;}
+  const edges=new Map();
+  function draw(){const {pos,H}=layout();const keep=new Set(pos.map(n=>n.key));
+    svg.setAttribute('viewBox',`0 0 ${COLX[3]+WID[3]+16} ${H}`);svg.style.height=H+'px';svg.style.width=(COLX[3]+WID[3]+16)+'px';
+    pos.forEach(n=>{const o=nodeEl(n);const nx=n.x,ny=n.cy-n.h/2;
+      if(!o.placed&&n.parent){const p=n.parent;o.g.style.transition='none';o.g.style.transform=`translate(${p.x}px,${p.cy-n.h/2}px)`;o.g.style.opacity=0;void o.g.getBoundingClientRect();o.g.style.transition='';}
+      o.placed=true;o.r.setAttribute('height',n.h);o.g.querySelectorAll('circle.st').forEach(c=>c.setAttribute('cy',n.h/2));
+      const cnt=o.g.querySelector('.cnt');if(cnt){cnt.setAttribute('y',n.h/2+5);cnt.textContent=open.has(n.key)?'−':'+'+n.kids.length;}
+      requestAnimationFrame(()=>{o.g.style.transform=`translate(${nx}px,${ny}px)`;o.g.style.opacity=1;});});
+    els.forEach((o,k)=>{if(!keep.has(k)){o.g.style.opacity=0;o.placed=false;setTimeout(()=>{if(!o.placed){o.g.remove();els.delete(k);}},420);}});
+    /* branches */
+    const ek=new Set();
+    pos.forEach(n=>{if(!n.parent)return;const p=n.parent;const k=n.key;ek.add(k);const x1=p.x+p.w,y1=p.cy,x2=n.x,y2=n.cy,mx=(x1+x2)/2;
+      const d=`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;let e=edges.get(k);
+      if(!e){e=mk('path',{class:'mme',d:`M${x1} ${y1}C${x1} ${y1} ${x1} ${y1} ${x1} ${y1}`});e.style.stroke=n.c;e.style.strokeWidth=n.lv===1?5:n.lv===2?3:2;gE.appendChild(e);edges.set(k,e);void e.getBoundingClientRect();}
+      requestAnimationFrame(()=>e.setAttribute('d',d));});
+    edges.forEach((e,k)=>{if(!ek.has(k)){e.remove();edges.delete(k);}});}
+  function showPop(n){const f=byId[n.id];const idea=keyIdea(n.id);
+    pop.hidden=false;pop.style.setProperty('--c',n.c);
+    pop.innerHTML=`<button class="x" aria-label="Close">${I('close',18)}</button><small>${esc(f.top.num)} ${esc(f.top.name)}</small><h3>${esc(f.num)} ${esc(f.name)}</h3>${idea?`<p><b>Key idea:</b> ${esc(idea)}</p>`:''}<p class="mmst">${st.done[f.id]?I('check',16)+' Studied':'Not studied yet'}</p><a class="btn primary" href="${H(f.id)}">Open lesson ${I('right',18)}</a>`;
+    pop.querySelector('.x').onclick=()=>pop.hidden=true;}
+  main.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.m==='all'?'map-'+sj.key:'map-'+sj.key+'-'+b.dataset.m;});
+  document.getElementById('mmAll').onclick=()=>{root.kids.forEach(M=>{open.add(M.key);M.kids.forEach(T=>open.add(T.key));});draw();};
+  document.getElementById('mmNone').onclick=()=>{open.clear();draw();};
+  draw();
+  if(last){setTimeout(()=>{const o=els.get(last);if(o){const r=o.g.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTop+=r.top-b.top-b.height/2;}},500);}
 }
 
 /* ---------- search ---------- */

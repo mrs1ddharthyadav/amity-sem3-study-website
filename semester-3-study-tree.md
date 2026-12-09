@@ -1,0 +1,624 @@
+# Semester III Study Tree (from your Amity course books)
+
+Numbers and names are copied from each book's Contents page. ⚠️ marks a gap or a printing problem in the book.
+
+## 1. Green Computing (CSE433)
+### Module I: Fundamentals
+- 1.1 Green IT Fundamentals
+  - 1.1.1 Effect of Green Computing on Business, IT and Environment
+  - 1.1.2 Objectives of Green Computing
+  - 1.1.3 Information Technology and Environment
+  - 1.1.4 Green Enterprise Characteristics
+- 1.2 Energy Scoop and Green Computing
+  - 1.2.1 Green Strategic Points
+  - 1.2.2 Green Value
+  - 1.2.3 Green IT Opportunity
+  - 1.2.4 Challenges of a Carbon Economy
+  - 1.2.5 Environmental Intelligence
+  - 1.2.6 Business Intelligence
+  - 1.2.7 Green Disposal
+- 1.3 Green IT Strategies
+  - 1.3.1 Green Strategic Mindset
+  - 1.3.2 Philosophical Considerations in Green IT Strategy
+  - 1.3.3 Green IT Strategies: Range of Impact
+  - 1.3.4 Green Strategic Alignment
+  - 1.3.5 Green IT Drivers
+  - 1.3.6 Green IT Business Dimensions
+  - 1.3.7 Steps in Developing an ERBS
+- 1.4 Environmentally Responsible Business
+  - 1.4.1 Policies and Practices in ERBS
+  - 1.4.2 Green Values in Practice
+  - 1.4.3 Green IT Metrics and Measurements
+### Module II: Green Assets and Modelling
+- 2.1 Green Assets
+  - 2.1.1 Basic Concept of Green Assets
+  - 2.1.2 Green Building and Facility Management
+  - 2.1.3 Green IT Hardware
+  - 2.1.4 Green Data Centres
+  - 2.1.5 Data Centre Building—Design, Layout, and Location
+  - 2.1.6 Data Strategy and the Carbon Emitting Bit
+  - 2.1.7 Data Servers Virtualisation
+  - 2.1.8 Cloud Computing and Data Centres
+  - 2.1.9 Smart Meters in Real Time
+  - 2.1.10 Managing Devices for Central Green Services
+- 2.2 Green Business Process Management
+  - 2.2.1 Green Processes: Individual, Organisational, and Collaborative
+  - 2.2.2 Green BPM and Standards
+  - 2.2.3 Green IT Governance
+  - 2.2.4 Green Business Processes—Incremental Complexity
+  - 2.2.5 Green Business Applications
+  - 2.2.6 Modelling Green Business Processes (UML, BPMN)
+  - 2.2.7 Green Mobile Business Process
+- 2.3 Green Enterprise Architecture
+  - 2.3.1 Views of Green Enterprise Architecture
+  - 2.3.2 Green Enterprise Architecture: Concept
+  - 2.3.3 Green IT and Organisational Systems
+  - 2.3.4 Green Portals in Green Enterprise Architecture
+  - 2.3.5 Aspects of Green Solutions Architecture
+  - 2.3.6 An Example of Green Enterprise Architecture
+- 2.4 Green Information Systems
+  - 2.4.1 Basic Concept of Green Information System
+  - 2.4.2 Phases in a GIS Development and Deployment
+  - 2.4.3 Features of GIS
+  - 2.4.4 Modelling a GIS Architecture
+### Module III: Grid Framework
+- 3.1 Virtualising of IT systems
+  - 3.1.1 Data Servers Virtualisation
+  - 3.1.2 Data Servers Optimisation
+  - 3.1.3 Cloud Computing and Data Centres
+  - 3.1.4 Creating Virtual Presence through Telepresence
+  - 3.1.5 Carbon Emissions with Free Phone Service
+  - 3.1.6 Presenting via Webinars
+  - 3.1.7 Connecting with Remote Desktop
+- 3.2 Materials Recycling
+  - 3.2.1 Taking Local Action to Clean Up Global Computer Waste
+  - 3.2.2 Buying a Green Computer
+  - 3.2.3 Choosing Earth-Friendly Peripherals
+  - 3.2.4 Recycling Your Computer
+- 3.3 Green Data centre
+  - 3.3.1 Green Data Centres: Introduction
+  - 3.3.2 Data Centre ICT Equipment—Server Strategies
+  - 3.3.3 Physical Data Server Organisation and Cooling
+  - 3.3.4 Managing Devices for Central Green Services
+  - 3.3.5 Mobile Devices and Sustainability
+- 3.4 Best ways for Green PC
+  - 3.4.1 Ten Best Ways to Make Your Computer Greener
+  - 3.4.2 Ten Online Resources for Green Info
+  - 3.4.3 Ten Online Resources for Green Action, and Products
+- 3.5 Green Grid framework
+  - 3.5.1 Green grid and Renewable Energy
+  - 3.5.2 Smart grid architecture
+  - 3.5.3 Components of Smart Grid
+### Module IV: Green Compliance
+- 4.1 Socio-cultural aspects of Green IT
+  - 4.1.1 Social Impact of Green IT
+  - 4.1.2 Green Social Stakeholders
+  - 4.1.3 Green IT Ethics and Code of Conduct
+  - 4.1.4 Role-Based View of Green IT
+  - 4.1.5 Communications in Green Transformation Projects
+  - 4.1.6 Green Virtual Communities
+- 4.2 Green Enterprise Transformation Roadmap
+  - 4.2.1 Introduction to Green Enterprise Transformation
+  - 4.2.2 Various dimensions of GET
+  - 4.2.3 A Green ICT Framework
+  - 4.2.4 Disposal of ICT Systems
+  - 4.2.5 Configuring a GET Road Map
+- 4.3 Green Compliance
+  - 4.3.1 Protocols and Standards
+  - 4.3.2 Government Initiatives
+  - 4.3.3 Green IT Audits
+  - 4.3.4 Comparative Audits
+- 4.4 Emergent Carbon Issues: Technologies and Future
+  - 4.4.1 Future Carbon Landscape
+  - 4.4.2 Green ICT and Technology Trends
+  - 4.4.3 ISO—New and Upgraded Standards
+  - 4.4.4 Eco-design and Biomimicry
+  - 4.4.5 Green ICT—Business and Economic Trends
+  - 4.4.6 Dichotomy of Developing Economies
+  - 4.4.7 Collaborative Environmental Intelligence
+### Module V: Case Studies
+- 5.1 Case Study in Applying Green IT Strategies and Applications to a Hospital
+  - 5.1.1 Preliminary Green Investigation
+  - 5.1.2 SWOT of Good Mead Hospital
+  - 5.1.3 Strategic Concerns of Management
+  - 5.1.4 Green Transformational Elements
+  - 5.1.5 Social Dimension in Hospital GET
+  - 5.1.6 Technology Changes in Hospital
+  - 5.1.7 Applying Mobile Technologies in GET
+  - 5.1.8 Implementing Green IT Strategies
+- 5.2 Case Study in Applying Green IT Strategies and Applications to the Telecom Sector
+  - 5.2.1 SeeTel Telecom Scenario
+  - 5.2.2 Strategic Approach to Green ICT
+  - 5.2.3 SWOT of SeeTel—Environmental Context
+  - 5.2.4 Enterprise Data Centre Transformation Plan
+  - 5.2.5 Enacting GET for SeeTel
+  - 5.2.6 Data Centre Changes in GET
+  - 5.2.7 Next-Generation Networks in GET
+  - 5.2.8 Attitude and Training
+- 5.3 Case Study in Applying Green IT Strategies to the Packaging Industry
+  - 5.3.1 AuPack Scenario
+  - 5.3.2 AuPack's Green IT Strategies
+  - 5.3.3 SWOT of AuPack in Green Context
+  - 5.3.4 Diagnosis in AuPack
+  - 5.3.5 Planning for GET
+  - 5.3.6 Different dimensions of the process
+  - 5.3.7 Enactment of GET for AuPack
+  - 5.3.8 Review of GET for AuPack
+
+⚠️ Repeats in the book: 2.1.7 = 3.1.1 (Data Servers Virtualisation), 2.1.8 = 3.1.3 (Cloud Computing and Data Centres), 2.1.10 = 3.3.4 (Managing Devices for Central Green Services).
+
+## 2. Object Oriented Programming Using Java (CSIT120)
+### Module I: OOP and Introduction to Java
+- 1.1 Introduction to Object Oriented Programming
+  - 1.1.1 Fundamentals of object oriented programming: Procedure Oriented Programming Vs. Object Oriented Programming (OOP)
+  - 1.1.2 Concept of Classes and Object
+  - 1.1.3 Object reference, Abstraction, Encapsulation
+  - 1.1.4 Inheritance, Polymorphism
+- 1.2 Introduction to Java
+  - 1.2.1 History of Java, Java v/s C++
+  - 1.2.2 JDK, JVM and Other tools for Java Application
+  - 1.2.3 IDE for developing Java Application
+  - 1.2.4 Constructs used in JAVA: Variables, types and type declarations
+  - 1.2.5 Data types, Functions
+- 1.3 Statements & Operators in Java
+  - 1.3.1 Increment and Decrement Operators
+  - 1.3.2 Relational and Logical operators
+  - 1.3.3 Conditional Expressions, if then else clause
+  - 1.3.4 Input using scanner class and output statement
+  - 1.3.5 Loops, Switch case
+  - 1.3.6 Arrays, Methods
+- 1.4 Inheritance in Java
+  - 1.4.1 Concept of method overriding with code snippet, Final classes
+  - 1.4.2 Concept of Abstract classes with code snippet
+  - 1.4.3 Concept of Final classes with code snippet
+### Module II: Package and Exception in Java
+- 2.1 Introduction to Packages
+  - 2.1.1 Packages: Defining Package, CLASSPATH
+  - 2.1.2 Type of Packages
+  - 2.1.3 Importing Packages
+  - 2.1.4 Access Specifiers
+  - 2.1.5 Interfaces: Implementing Interfaces
+  - 2.1.6 Interfaces v/s Abstract Class
+- 2.2 Exception Handling
+  - 2.2.1 Introduction to Exceptions
+  - 2.2.2 Exception handling by using Try-Catch
+  - 2.2.3 Catching Multiple Exceptions
+  - 2.2.4 Types of Exceptions
+  - 2.2.5 Final vs finally clause, throw vs throws
+- 2.3 Throwing Exceptions
+  - 2.3.1 Implementation of finally, throw & throws
+  - 2.3.2 Fundamentals of throwing exceptions
+  - 2.3.3 Java's built-in Exceptions
+  - 2.3.4 Writing Exception Subclasses
+  - 2.3.5 Implementation of Exception Handling Mechanism
+### Module III: Constructor, Wrapper, String and StringBuffer Class in Java
+- 3.1 Introduction to Constructor
+  - 3.1.1 Constructors
+  - 3.1.2 Object & Object Reference
+  - 3.1.3 Types of Constructors
+  - 3.1.4 Implementation of Constructors in Inheritance
+  - 3.1.5 Order of invocation of constructors
+- 3.2 Wrapper classes and String class
+  - 3.2.1 Introduction to Wrapper Classes
+  - 3.2.2 Strings and Characters: Fundamentals of Characters and Strings
+  - 3.2.3 The String Class, String Operations
+  - 3.2.4 Data Conversion using valueOf() Methods
+- 3.3 StringBuffer class
+  - 3.3.1 Fundamental Concept of StringBuffer Class
+  - 3.3.2 Properties of StringBuffer Class
+  - 3.3.3 Methods of StringBuffer class
+  - 3.3.4 Code Snippet Showing the Difference Between String and StringBuffer Class
+### Module IV: Interface and Threads in Java
+- 4.1 Introduction to Interface
+  - 4.1.1 Introduction to Interface
+  - 4.1.2 Code Snippet Showing Implementation of Interface
+  - 4.1.3 Reference variable in interface
+  - 4.1.4 Extending Interface
+- 4.2 Interface Methods
+  - 4.2.1 Type of Methods in Interface
+  - 4.2.2 Default Method in Interface
+  - 4.2.3 Static Methods in Interface
+  - 4.2.4 Constant Variables in Interface
+- 4.3 Multithreading
+  - 4.3.1 Introduction to Multithreading
+  - 4.3.2 Concept of Thread in Multithreading
+  - 4.3.3 Lifecycle of Thread
+  - 4.3.4 Implementing a Thread
+  - 4.3.5 Thread vs Runnable method of Creating Thread
+  - 4.3.6 Methods of Thread Class
+  - 4.3.7 Thread Priorities
+- 4.4 Thread Synchronization
+  - 4.4.1 Introduction to Synchronization
+  - 4.4.2 Implementing Synchronization in Thread
+  - 4.4.3 Benefits and Loopholes of Synchronization
+  - 4.4.4 Resuming and Stopping Threads
+  - 4.4.5 A Code Snippet to Demonstrate Thread with and without Synchronization
+### Module V: Applet and Graphics Programming
+- 5.1 Introduction to Applet Class
+  - 5.1.1 Introduction to Applets
+  - 5.1.2 Lifecycle of Applet
+  - 5.1.3 Methods of Applet class
+  - 5.1.4 Applet v/s Application
+  - 5.1.5 Embedding Applet in HTML Page
+  - 5.1.6 A Code Snippet to Implement Applet
+- 5.2 Introduction to Graphic class
+  - 5.2.1 Introduction to Graphic class
+  - 5.2.2 Methods in Graphic class
+  - 5.2.3 A Code Snippet to Create Different Shapes ⚠️ (missing from Contents page, found inside the chapter)
+  - 5.2.4 Using Loops in Applet
+- 5.3 Introduction to AWT
+  - 5.3.1 Introduction to AWT Package
+  - 5.3.2 Classes in AWT Package
+  - 5.3.3 Role of Layout manager in applet
+  - 5.3.4 A Code Snippet to Implement Applet with Layout Manager
+
+⚠️ 1.4.1 and 1.4.3 both mention Final classes. 2.1.5–2.1.6 (Interfaces) come back in Module IV.
+
+## 3. Network Basics (CSIT127)
+### Module I ⚠️ (no title printed in the book)
+- 1.1 Exploring Network
+  - 1.1.1 Introduction
+  - 1.1.2 Network Evolution
+  - 1.1.3 Communicating in a Network-Centric World
+  - 1.1.4 The Network as a Platform
+- 1.2 Types of Network
+  - 1.2.1 Converged Networks
+  - 1.2.2 LANs, WANs, MAN and the Internet
+  - 1.2.3 Network Architectures and Network Expansion
+  - 1.2.4 Types of Network Topologies
+- 1.3 Network Operating System Configuration
+  - 1.3.1 Network Operating System and its type
+  - 1.3.2 Network Operating System Configuration
+  - 1.3.3 Configuring a Network Operating System: IOS Bootcamp
+  - 1.3.4 Device configuration and access control
+  - 1.3.5 Address Schemes
+  - 1.3.6 IOS Bootcamp
+  - Case Study
+### Module II: Network Protocols and Communication
+- 2.1 Introduction to Network Protocols and Communication ⚠️ (the book numbers these subtopics 1.1.1–1.1.8)
+  - 1.1.1 Introduction
+  - 1.1.2 Data Communication
+  - 1.1.3 Overview of Network Protocols
+  - 1.1.4 Protocols and Standards
+  - 1.1.5 Introduction to Ethernet
+  - 1.1.6 Internet History
+  - 1.1.7 Introduction to Ethernet ⚠️ (same name as 1.1.5)
+  - 1.1.8 Protocol Layering
+- 2.2 Reference Models
+  - 2.2.1 OSI Reference Model
+  - 2.2.2 Characteristics of OSI Model
+  - 2.2.3 OSI Protocols
+  - 2.2.4 TCP/IP Reference Model
+  - 2.2.5 TCP/IP Protocols
+  - 2.2.6 Difference between OSI and TCP/IP Protocols
+  - 2.2.7 Request for Comments
+- 2.3 Data Transmission
+  - 2.3.1 Introduction
+  - 2.3.2 Serial vs Parallel Transmission
+  - 2.3.3 Data transmission Mode
+  - 2.3.4 Digital Transmission
+### Module III: Application Layer and Transport Layer
+- 3.1 Application Layer Protocols
+  - 3.1.1 Introduction
+  - 3.1.2 Client-Server Model
+  - 3.1.3 File Transfer Protocol (FTP)
+  - 3.1.4 E-mail Protocol (SMTP)
+  - 3.1.5 Domain Name System (DNS)
+  - 3.1.6 Hyper Text Transfer Protocol (HTTP)/(HTTPS)
+  - 3.1.7 World Wide Web (WWW)
+  - 3.1.8 Streaming Audio and Video
+  - 3.1.9 Application Protocol Interaction with End-User Application
+  - 3.1.10 Application Layer Services
+- 3.2 Transport Layer Protocols
+  - 3.2.1 Introduction-TCP/IP Layers
+  - 3.2.2 End Point Identification
+  - 3.2.3 Well-known Port Numbers
+  - 3.2.4 Message Oriented Interfaces
+  - 3.2.5 Connection Less Protocol - UDP
+  - 3.2.6 Connection Less Multiplexing and Demultiplexing
+  - 3.2.7 Connection Oriented Protocol-TCP
+  - 3.2.8 Connection Less Multiplexing and Demultiplexing ⚠️ (same name as 3.2.6; likely meant connection-oriented)
+  - 3.2.9 TCP Congestion Control
+  - 3.2.10 Issues in Transport Layer Protocol
+  - 3.2.11 Addressing
+  - 3.2.12 Multiplexing and Demultiplexing
+  - 3.2.13 Flow Control
+  - 3.2.14 Transport Layer Service and Protocols
+  - 3.2.15 Error Control
+### Module IV: Network Layer, IP Addressing and Subnetting
+- 4.1 Network Layer Design Issues
+  - 4.1.1 Introduction: Network Layer
+  - 4.1.2 Service Provided to the Transport Layer
+  - 4.1.3 Implementation of Connection Less Service
+  - 4.1.4 Implementation of Connection Oriented Service
+  - 4.1.5 Comparison of Virtual Circuit and Datagram Network
+- 4.2 Routing Algorithms
+  - 4.2.1 Introduction to Routers
+  - 4.2.2 The Optimality Principle
+  - 4.2.3 Shortest Path Algorithm
+  - 4.2.4 Flooding
+  - 4.2.5 Distance Vector Algorithm
+  - 4.2.6 Hierarchical Algorithm
+  - 4.2.7 Router Configuration
+- 4.3 Congestion Control
+  - 4.3.1 Approaches to Congestion Control
+  - 4.3.2 Traffic-aware Routing
+  - 4.3.3 Admission Control
+  - 4.3.4 Load Shedding
+- 4.4 Internetworking and Internet Protocol
+  - 4.4.1 How Network Connected
+  - 4.4.2 Tunneling
+  - 4.4.3 Internetwork Routing
+  - 4.4.4 Packet Fragmentation
+  - 4.4.5 IP Version 4 Protocol
+  - 4.4.6 IPv4 Network Addresses
+  - 4.4.7 IP Version 6 Protocol
+  - 4.4.8 IPv6 Network Addresses
+  - 4.4.9 Internet Control Protocols
+  - 4.4.10 Internet Multicasting
+- 4.5 Subnetting
+  - 4.5.1 Subnetting IP Networks
+  - 4.5.2 Subnetting an IPv4 Network
+  - 4.5.3 Addressing Schemes
+  - 4.5.4 Design Considerations for IPv6
+  - 4.5.5 Subnetting an IPv6 Network
+### Module V: Network Access and Ethernet Technology
+- 5.1 Data Link Layer Design Issues
+  - 5.1.1 Introduction: Data Link Layer
+  - 5.1.2 Service Provided to the Network Layer
+  - 5.1.3 Framing
+  - 5.1.4 Error Control
+  - 5.1.5 Flow Control
+  - 5.1.6 Error Correcting Code
+  - 5.1.7 Error Detecting Code
+- 5.2 Data Link Protocols
+  - 5.2.1 Link Layer Addressing
+  - 5.2.2 Stop-Wait Protocol
+  - 5.2.3 Sliding Window Protocol
+  - 5.2.4 Packet over SONET Protocol
+  - 5.2.5 ADSL (Asymmetric Digital Subscriber Loop)
+  - 5.2.6 Channel Allocation Problem
+  - 5.2.7 Multiple Access Protocols
+  - 5.2.8 ALOHA
+  - 5.2.9 Collision Free Protocol
+  - 5.2.10 Wireless LAN Protocol
+- 5.3 Physical Layer
+  - 5.3.1 Ethernet Physical Layer
+  - 5.3.2 Ethernet MAC Sublayer Protocol
+  - 5.3.3 Ethernet Performance
+  - 5.3.4 Address Resolution Protocol
+  - 5.3.5 LAN Topologies
+- 5.4 Data Link Layer Switches
+  - 5.4.1 Bridges
+  - 5.4.2 Routers and Switches
+  - 5.4.3 Gateways
+  - 5.4.4 Repeaters
+  - 5.4.5 Hubs
+  - 5.4.6 Virtual LAN
+- 5.5 Network Expansion and Security ⚠️ (number missing on Contents page, shown as 5.5 inside the chapter)
+  - 5.5.1 Creation and Growth of Network
+  - 5.5.2 Devices in a Small Network
+  - 5.5.3 Network Security
+  - 5.5.4 Network Performance
+  - 5.5.5 Managing IOS Configuration Files
+
+⚠️ Book typos fixed only in spelling (Exporing, Expension, optimility, Hierarichical, Intrenet, Switiches, Correctind).
+
+## 4. Introduction to Database Management Systems (CSIT132)
+### Module I: Introduction to DBMS
+- 1.1 DBMS Concepts
+  - 1.1.1 Introduction
+  - 1.1.2 An Overview of Database Management System
+  - 1.1.3 Database System vs File System
+  - 1.1.4 Components of DBMS
+  - 1.1.5 Advantages of DBMS
+  - 1.1.6 Types of Database System
+- 1.2 DBMS Architecture
+  - 1.2.1 Database Three-Level Architecture
+  - 1.2.2 Schema and Instance
+  - 1.2.3 Data Independence
+  - 1.2.4 DBMS Languages and Interfaces
+  - 1.2.5 Data Models
+  - 1.2.6 Data Definition Language (DDL) and Data Manipulation Language (DML)
+- 1.3 Database Users
+  - 1.3.1 Types of Database Users
+  - 1.3.2 Responsibilities of a Database Administrator (DBA)
+### Module II: Relational Database & ER Model
+- 2.1 Relational Model
+  - 2.1.1 Introduction
+  - 2.1.2 Relational System Concept
+  - 2.1.3 Properties of Relation
+  - 2.1.4 Codd's Rules
+  - 2.1.5 Relational Model
+  - 2.1.6 Data Modelling using Entity Relationship Model
+  - 2.1.7 Elements of E-R Model
+  - 2.1.8 Entity and Entity Types, Entity Set
+  - 2.1.9 Attribute Concept and Types of Attributes
+  - 2.1.10 Relationship Types
+  - 2.1.11 Role and Structural Constraints
+- 2.2 Enhanced Entity-Relationship Model
+  - 2.2.1 Enhanced E-R Model Concepts
+  - 2.2.2 Subclasses, Super classes and Inheritance
+  - 2.2.3 Generalisation
+  - 2.2.4 Specialisation
+  - 2.2.5 Constraints and Characteristics of EER Model
+  - 2.2.6 Modelling of UNION types using Categories
+  - 2.2.7 CASE STUDY on E-R Model
+### Module III: Relational Model Objects
+- 3.1 Understanding Relational Model
+  - 3.1.1 Domains and Relation
+  - 3.1.2 Keys Concepts and Its Type
+  - 3.1.3 Relational Model Constraints
+  - 3.1.4 Domain Constraints
+  - 3.1.5 Key Constraints
+  - 3.1.6 Referential Key Constraints
+  - 3.1.7 Update Operations and Dealing with Constraints Violations
+- 3.2 Relational Model Operations and SQL Language
+  - 3.2.1 Relational Operators
+  - 3.2.2 Set Operations on Relation
+  - 3.2.3 Join Operations
+  - 3.2.4 SQL Language and Its Characteristics
+  - 3.2.5 Data Definition Language and its Features
+  - 3.2.6 Data Manipulation Language and its Features
+  - 3.2.7 Data Definitions Commands – Create, Alter, Truncate, Drop
+  - 3.2.8 Data Manipulation Commands – Select, Update, Delete
+  - 3.2.9 SQL String Functions
+  - 3.2.10 Views
+  - 3.2.11 SQL Joins
+### Module IV: Database Design
+- 4.1 Functional Dependencies
+  - 4.1.1 Introduction
+  - 4.1.2 Rules of Functional Dependency
+  - 4.1.3 Types of Functional Dependencies
+- 4.2 Normalisation
+  - 4.2.1 Design of Database Schema Anomalies
+  - 4.2.2 Process of Normalisation
+  - 4.2.3 First Normal Form
+  - 4.2.4 Second Normal Form
+  - 4.2.5 Third Normal Form
+  - 4.2.6 Boyce-Codd Normal Form
+  - 4.2.7 Multivalued Dependency
+  - 4.2.8 Fourth Normal Form (4NF)
+  - 4.2.9 Join Dependency
+  - 4.2.10 Fifth Normal Form (5NF)
+  - 4.2.11 CASE STUDY on Normalization
+### Module V: Data Recovery & Protection
+- 5.1 Concurrency Control Techniques
+  - 5.1.1 Introduction
+  - 5.1.2 Transaction and System Concept
+  - 5.1.3 Properties of Transactions
+  - 5.1.4 Locking Concepts and Types of Locking
+  - 5.1.5 Two Phase Locking Techniques
+  - 5.1.6 Concurrency Control Based on Time Stamping
+  - 5.1.7 Multiversion Concurrency Control
+  - 5.1.8 Granularity of Data Items and Multiple Granularity Locking
+  - 5.1.9 Define Schedule and Serialisability
+  - 5.1.10 Characterising Schedules Based on Serialisability
+- 5.2 Database Recovery and Security
+  - 5.2.1 Recovery Concepts
+  - 5.2.2 Recovery Techniques Based on Deferred Update
+  - 5.2.3 Recovery Techniques Based on Immediate Update
+  - 5.2.4 Shadow Paging
+  - 5.2.5 System Recovery
+  - 5.2.6 Media Recovery
+  - 5.2.7 Database Security
+
+## 5. Computational Statistics (CSIT139)
+### Module I: Introduction to Computational Statistics
+- 1.1 Concept of Statistical Population
+  - 1.1.1 Concept of Statistical Population
+- 1.2 Attributes and Variables, Different types of Scales
+  - 1.2.1 Discrete and Continuous Variables
+  - 1.2.2 Nominal, Ordinal, Ratio and Interval ⚠️ (printed as "1.1.2" in the book)
+- 1.3 Primary Data and Secondary Data
+  - 1.3.1 Designing a Questionnaire and Schedule
+  - 1.3.2 Collection of Primary Data, Checking their Consistency
+  - 1.3.3 Scrutiny of Data for Internal Consistency
+  - 1.3.4 Detection of Errors of Recording
+- 1.4 Presentation of Data
+  - 1.4.1 Classification, Tabulation
+  - 1.4.2 Diagrammatic Representation of Grouped Data
+  - 1.4.3 Graphical Representation of Grouped Data
+- 1.5 Frequency Distributions
+  - 1.5.1 Cumulative Frequency Distributions and their Graphical Representations
+  - 1.5.2 Frequency Polygon and Ogives
+  - 1.5.3 Stem and Leaf Plot
+  - 1.5.4 Box Plot
+### Module II: Numerical Measures in Statistics
+- 2.1 Introduction to Central Tendency
+  - 2.1.1 Central Tendency – Introduction
+  - 2.1.2 Central Tendency – Measures
+- 2.2 Measures of Central Tendency
+  - 2.2.1 Mean/Average - Meaning and Characteristics
+  - 2.2.2 Arithmetic Mean - Intro and Application
+  - 2.2.3 Combined Mean - Intro and Application
+  - 2.2.4 Weighted Mean - Intro and Application
+  - 2.2.5 Median - Meaning and Characteristics
+  - 2.2.6 Median - Applications
+  - 2.2.7 Mode - Meaning and Characteristics
+  - 2.2.8 Mode - Applications
+  - 2.2.9 Relationship between Mean, Median and Mode
+- 2.3 Industry examples on Central Tendency Measures
+  - 2.3.1 Relevant Industry Example
+- 2.4 Introduction to Dispersion
+  - 2.4.1 Introduction Dispersion
+- 2.5 Measures of Dispersion
+  - 2.5.1 Range Measure
+  - 2.5.2 Mean Deviation
+  - 2.5.3 Variance and Standard Deviation
+  - 2.5.4 SD Variance Calculation
+  - 2.5.5 Combined Mean ⚠️ (listed under Dispersion; likely combined SD)
+  - 2.5.6 Comparison Measures Dispersion
+  - 2.5.7 Coefficient of Variation
+  - 2.5.8 Quartile Deviation
+  - 2.5.9 Application_Quartile Deviation
+  - 2.5.10 Data Distribution – Introduction to Skewness
+  - 2.5.11 Measures_Skewness
+  - 2.5.12 Calculation and Importance of Skewness
+  - 2.5.13 Moments
+  - 2.5.14 Introduction to Kurtosis
+- 2.6 Industry Example for Dispersion
+  - 2.6.1 Business Problem_Introduction
+  - 2.6.2 Doing Calculation in Excel
+  - 2.6.3 Insights Graphs
+  - 2.6.4 Data Interpretation
+### Module III: Skewness and Kurtosis
+- 3.1 Skewness; Pearsonian and Bowley's measure of Skewness
+  - 3.1.1 Introduction to Skewness
+  - 3.1.2 Application of Skewness
+  - 3.1.3 Pearsonian Measure of Skewness
+  - 3.1.4 Bowley's Measure of Skewness
+- 3.2 Kurtosis and Moments (Numerical examples and applications)
+  - 3.2.1 Introduction to Kurtosis
+  - 3.2.2 Application of Kurtosis
+  - 3.2.3 Introduction to Moments
+  - 3.2.4 Factorial Moments
+  - 3.2.5 Sheppard's Correction for Moments
+  - 3.2.6 Skewness Using Moments
+  - 3.2.7 Kurtosis Using Moments
+### Module IV: Correlation and Regression Analysis
+- 4.1 Correlation – Meaning, types, Limitations of Correlation
+  - 4.1.1 Introduction to Correlation
+  - 4.1.2 Types of Correlation
+  - 4.1.3 Limitations of Correlation
+  - 4.1.4 Diagrammatic Representation for Types of Correlation
+- 4.2 Correlation Coefficient; Meaning, Properties, Measurement of Coefficient of Correlation – Rank Correlation Coefficient ⚠️ (number missing on Contents page)
+  - 4.2.1 Introduction to Correlation Coefficient
+  - 4.2.2 Meaning of Correlation Coefficient
+  - 4.2.3 Properties of Correlation Coefficient
+  - 4.2.4 Measurement of Correlation Coefficient
+  - 4.2.5 Estimation of Rank Correlation Coefficient
+  - 4.2.6 Application of Rank Correlation Coefficient
+  - 4.2.7 Kendall's Measure of Correlation
+- 4.3 Karl Pearson's correlation coefficient in bivariate distribution; Estimation and interpretations
+  - 4.3.1 Meaning of Karl Pearson's Correlation Coefficient
+  - 4.3.2 Karl Pearson's Correlation Coefficient in Bivariate Distribution
+  - 4.3.3 Estimation of Karl Pearson's Correlation Coefficient
+  - 4.3.4 Interpretation of Karl Pearson's Correlation Coefficient
+  - 4.3.5 Intra-Class Correlation
+  - 4.3.6 Correlation Ratio
+- 4.4 Regression – Meaning, types, properties and assumptions of Regression
+  - 4.4.1 Introduction to Regression Analysis
+  - 4.4.2 Meaning of Regression
+  - 4.4.3 Properties of Regression Analysis
+  - 4.4.4 Assumptions of Regression
+- 4.5 Two variable linear regression; Regression lines and regression Co-efficient
+  - 4.5.1 Linear Regression
+  - 4.5.2 Two-Variable Linear Regression
+  - 4.5.3 Regression Lines
+  - 4.5.4 Regression Coefficients
+  - 4.5.5 Multiple Regression for Trivariate data
+### Module V: Association of Attributes
+- 5.1 Association of Attributes and Independence
+  - 5.1.1 Association of Attributes
+  - 5.1.2 Independence
+- 5.2 Measure of Association for 2x2 Table
+  - 5.2.1 Measure of Association for 2x2 Table
+- 5.3 Chi-square, Karl Pearson's and Tschuprow's Coefficient of Association
+  - 5.3.1 Chi-square Coefficient of Association
+  - 5.3.2 Karl Pearson's Coefficient of Association
+  - 5.3.3 Tschuprow's Coefficient of Association
+- 5.4 Contingency Tables with Ordered Categories
+  - 5.4.1 Contingency Tables with Ordered Categories
+
+⚠️ Skewness, Moments and Kurtosis appear in both Module II (2.5.10–2.5.14) and Module III.

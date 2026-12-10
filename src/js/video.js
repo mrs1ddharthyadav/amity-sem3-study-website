@@ -259,7 +259,7 @@ S.scene=function(el,p){
     for(const id in S1){if(id==='__cam')continue;const a=S0[id]||S1[id],b=S1[id];
       const m=b.m!=null?b.m:(p.move||1.3),k=ease(RM?1:Math.min(1,Math.max(0,(local-(b.d||0))/m)));
       const c={};['x','y','s','o','r','v','hl'].forEach(f=>c[f]=lerp(+a[f]||0,+b[f]||0,k));
-      ['label','text','art','color','sub','from','to','ly'].forEach(f=>c[f]=k>=.5?b[f]:a[f]);c.k=k;cur[id]=c;}
+      ['label','text','art','color','sub','from','to','ly','fill'].forEach(f=>c[f]=k>=.5?b[f]:a[f]);c.k=k;cur[id]=c;}
     /* camera */
     const ca=S0.__cam,cb=S1.__cam,ck=ease(RM?1:Math.min(1,local/(p.camMove||1.6)));
     const cx=lerp(ca[0],cb[0],ck),cy=lerp(ca[1],cb[1],ck),z=lerp(ca[2],cb[2],ck);
@@ -270,7 +270,7 @@ S.scene=function(el,p){
       o.halo.style.opacity=c.hl*0.9;if(o.halo.tagName==='circle')o.halo.setAttribute('r',(a.hr||62)*(1+0.06*Math.sin(T*4)));
       if(a.kind==='text'){o.t.innerHTML=c.text!=null?c.text:'';if(c.color)o.t.setAttribute('fill',c.color);}
       else if(a.kind==='meter'){o.fill.setAttribute('width',Math.max(0,Math.min(1,c.v))*o.w);o.lab.textContent=c.label||'';o.val.textContent=c.text||'';if(c.color)o.fill.setAttribute('fill',c.color);}
-      else if(a.kind==='box'){o.t.textContent=c.text||'';o.sub.textContent=c.sub||'';}
+      else if(a.kind==='box'){o.t.textContent=c.text||'';o.sub.textContent=c.sub||'';if(c.fill){const r=o.body.querySelector('rect');if(r)r.setAttribute('fill',c.fill);}}
       else if(a.kind==='frame'){o.t.textContent=c.text||'';}
       else if(a.kind==='line'){o.path.style.strokeDashoffset=1-Math.max(0,Math.min(1,c.v));if(c.color)o.path.setAttribute('stroke',c.color);}
       else if(a.kind==='flow'){/* things travel from one actor to another */

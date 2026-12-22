@@ -9,7 +9,8 @@ Needs:  pip install playwright && playwright install chromium
 import json,re,os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-url=(Path(__file__).resolve().parent.parent/'index.html').as_uri()
+root=Path(__file__).resolve().parent.parent
+url=(root/'index.html').as_uri()
 res=[];errs=[]
 def ok(name,cond,info=''):
     res.append(('PASS' if cond else 'FAIL',name,info))
@@ -52,6 +53,9 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelectorAll('.player .vnext').forEach(b=>{for(let k=0;k<14;k++)b.click();})")
         pg.wait_for_timeout(200)
         ok(f'{lid} step controls advance',pg.evaluate("[...document.querySelectorAll('.player .ctr')].every(c=>{const m=c.textContent.match(/(\\d+)\\/(\\d+)/);return !m||m[1]===m[2]})"))
+        lost=pg.evaluate("[...document.querySelectorAll('.vid')].flatMap(e=>e.recordings()).filter(r=>r&&!r.src).map(r=>r.text)")
+        gone=[r for r in pg.evaluate("[...document.querySelectorAll('.vid')].flatMap(e=>e.recordings()).map(r=>r.src)") if r and not (root/r).exists()]
+        ok(f'{lid} every caption is recorded',not lost and not gone,str((lost+gone)[:2]))
         ok(f'{lid} no emoji left in lesson',not EMO.search(pg.evaluate("document.querySelector('.stage').innerText")) and pg.evaluate("[...document.querySelectorAll('.stage svg text.ico')].length")==0)
         pg.evaluate("__app.go(3)")
         pg.evaluate("document.querySelectorAll('.model input[type=range]').forEach(r=>{r.value=r.max;r.dispatchEvent(new Event('input'))});document.querySelectorAll('.model input[type=checkbox]').forEach(c=>{c.click()});document.querySelectorAll('.model select').forEach(s=>{s.value=s.options.length-1;s.dispatchEvent(new Event('change'))})")
@@ -113,6 +117,12 @@ with sync_playwright() as p:
     pg.evaluate("location.hash=window.__app.H(window.__app.flat[window.__app.flat.length-1].id)");pg.wait_for_timeout(300);t=pg.inner_text('#main');ok('last lesson is written (no pending pages)',('not been written yet' not in t) and len(t)>200)
     # video player + mind map
     pg.evaluate("location.hash=window.__app.H('gc:1.1.1')");pg.wait_for_timeout(300);pg.evaluate("__app.go(2)");pg.wait_for_timeout(200)
+    # narration: every caption shown has a recording, and playing uses it
+    pg.click('.step.on .vvoice');pg.evaluate("__app.go(2)")
+    if not pg.evaluate("document.querySelector('.step.on .vvoice').classList.contains('on')"): pg.click('.step.on .vvoice')
+    with pg.expect_event('request',lambda r:r.url.endswith('.mp3'),timeout=5000) as rq: pg.click('.step.on .vplay')
+    ok('narration plays a recording',(root/'audio'/rq.value.url.split('/')[-1]).exists(),rq.value.url[-30:])
+    pg.click('.step.on .vplay');pg.click('.step.on .vvoice');pg.evaluate("location.hash=''");pg.wait_for_timeout(150);pg.evaluate("location.hash=window.__app.H('gc:1.1.1')");pg.wait_for_timeout(300);pg.evaluate("__app.go(2)");pg.wait_for_timeout(200)
     ok('scene video renders actors',pg.evaluate("document.querySelectorAll('.step.on .sim.scene g.act').length")>20)
     pg.click('.step.on .vbig');pg.wait_for_timeout(2500);t1=pg.inner_text('.step.on .vtime')
     ok('video plays and the clock moves',t1.startswith('0:02') or t1.startswith('0:01') or t1.startswith('0:03'),t1)

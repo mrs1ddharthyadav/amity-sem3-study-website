@@ -22,7 +22,7 @@ The full list of topics is in the [study tree](docs/study-tree.md).
 
 1. The big idea in short points
 2. An everyday analogy
-3. An animation you can play, pause and step through
+3. An animation you can play, pause and step through, with a natural voice that explains each part
 4. A model you can change to see what happens
 5. A worked example
 6. A side-by-side comparison of things that are easy to mix up
@@ -51,15 +51,18 @@ Each subject also has a clickable mind map. You can search every topic, and your
 
 ## Use it offline
 
-Download [`index.html`](index.html) and open it in any browser. The whole website is in that one file, so it needs no internet.
+Choose **Code > Download ZIP** at the top of this page, unzip it and open `index.html` in any browser. It needs no internet.
+
+`index.html` also works on its own, but then the lessons are read by your device's built-in voice. The natural voice is in the `audio/` folder.
 
 ## Project structure
 
 ```
 index.html      The built website, served by GitHub Pages
+audio/          Recorded narration, one file per caption
 src/            Source code: page, styles, scripts and lessons
   js/lessons/   One file of lessons per subject
-tools/          Build script and browser tests
+tools/          Build script, browser tests and the narration recorder
 docs/           Study tree, book corrections, notes and screenshots
 ```
 
@@ -70,6 +73,8 @@ You need Bash, Python 3 and Node.js. Edit the files in `src/`, not `index.html`,
 ```bash
 bash tools/build.sh
 ```
+
+If you change the captions of an animation, [record the new ones](tools/voice/README.md). Until then your device's voice reads them.
 
 To run the browser tests:
 

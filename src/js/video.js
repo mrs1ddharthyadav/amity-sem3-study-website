@@ -1,5 +1,5 @@
 /* Video layer: turns every step-by-step animation into a video-style player
-   (timeline you can seek, chapters, narration with the browser's own offline voice, fullscreen),
+   (timeline you can seek, chapters, narration recorded in a natural voice, fullscreen),
    and adds SIMS.scene: illustrated "explainer video" scenes where drawn objects move between keyframes.
    Everything runs offline, no API keys. */
 (function(){
@@ -25,21 +25,46 @@ const IC={
 };
 const ico=(k,s)=>'<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
 
-/* ---------- narration: the browser's built-in voice (works offline on most phones and laptops) ---------- */
-const VKEY='bca-sem3-voice';
-const VO={on:false,voice:null,ok:'speechSynthesis' in window};
+/* ---------- narration ----------
+   Every caption is recorded in a natural voice: audio/<key>.mp3, where the key is a hash of the caption text and
+   window.VOICE (src/js/voice.js) lists the recordings with their length. A caption without a recording, or a
+   copy of the page without the audio folder, falls back to the best voice the device has. */
+const VKEY='bca-sem3-voice',CLIPS=window.VOICE||{};
+const TTS='speechSynthesis' in window,au=window.Audio?new Audio():null,ahead=window.Audio?new Audio():null;
+const VO={on:false,voice:null,ok:TTS||!!au};
 try{VO.on=localStorage.getItem(VKEY)==='1';}catch(e){}
-function pickVoice(){if(!VO.ok)return;const vs=speechSynthesis.getVoices();VO.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
-if(VO.ok){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
-let speakingOwner=null;
-function speak(owner,text,rate,done){if(!VO.ok)return done&&done();try{speechSynthesis.cancel();}catch(e){}
+function voiceKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
+const clipOf=t=>{const k=voiceKey(t);return CLIPS[k]?{src:'audio/'+k+'.mp3',len:CLIPS[k]}:null;};
+function pickVoice(){if(!TTS)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const score=v=>(/natural|neural|premium|enhanced|siri|google/i.test(v.name)?4:0)+(/en[-_]IN/i.test(v.lang)?2:/en[-_]GB/i.test(v.lang)?1:0)-(/compact|espeak/i.test(v.name)?4:0);
+  VO.voice=vs.sort((x,y)=>score(y)-score(x))[0]||null;}
+if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+let speakingOwner=null,turn=0,onClip=false;
+/* reads one caption aloud, starting `from` seconds in; done() runs once, when it has been said */
+function speak(owner,text,rate,from,done){hush();const me=++turn;speakingOwner=owner;
+  const end=()=>{if(me!==turn)return;turn++;speakingOwner=null;done();};
+  const clip=au&&clipOf(text);
+  if(!clip)return deviceVoice(text,rate,me,end);
+  if(from>=clip.len-.05)return end();
+  let fell=false;const fall=()=>{if(me!==turn||fell)return;fell=true;onClip=false;au.pause();deviceVoice(text,rate,me,end);};
+  au.onended=end;au.onerror=fall;
+  onClip=true;au.src=clip.src;au.defaultPlaybackRate=au.playbackRate=rate;
+  if(from>.25)au.onloadedmetadata=()=>{if(me===turn)au.currentTime=from;};else au.onloadedmetadata=null;
+  const p=au.play();if(p)p.catch(e=>{if(me!==turn)return;if(e.name==='NotAllowedError')end();else if(e.name!=='AbortError')fall();});
+  /* a very slow connection: do not leave the video hanging */
+  setTimeout(()=>{if(me===turn&&au.readyState<2)fall();},8000);}
+/* how far the recording has got, or null when no recording is playing */
+function spoken(owner){return onClip&&speakingOwner===owner?au.currentTime:null;}
+function deviceVoice(text,rate,me,end){if(!TTS)return end();
   const u=new SpeechSynthesisUtterance(text.replace(/[→←↑↓▲▼]/g,' ').replace(/×/g,' times ').replace(/₹\s?/g,'rupees ').replace(/CO₂/g,'C O 2'));
   if(VO.voice)u.voice=VO.voice;u.lang=VO.voice?VO.voice.lang:'en-IN';u.rate=Math.min(1.6,Math.max(.7,rate||1));
-  speakingOwner=owner;let fin=false;const end=()=>{if(fin)return;fin=true;if(speakingOwner===owner)speakingOwner=null;done&&done();};
   u.onend=end;u.onerror=end;speechSynthesis.speak(u);
   /* safety net: some browsers never fire onend */
   setTimeout(end,(text.split(' ').length/2.0+3)*1000/(u.rate||1));}
-function hush(owner){if(VO.ok&&(!owner||speakingOwner===owner)){try{speechSynthesis.cancel();}catch(e){}speakingOwner=null;}}
+function hush(owner){if(owner&&speakingOwner!==owner)return;turn++;speakingOwner=null;onClip=false;
+  if(au&&!au.paused)au.pause();if(TTS)try{speechSynthesis.cancel();}catch(e){}}
 
 /* stop every video when the page changes */
 const ALL=new Set();
@@ -53,7 +78,7 @@ function vplayer(el,n,render,opt){
   let texts=opt.texts;
   if(!texts){texts=[];const cap=el.querySelector('.cap');for(let k=0;k<n;k++){try{render(k,false);}catch(e){}texts.push(cap?strip(cap.innerHTML):'');}}
   let D=[],T0=[],total=0;
-  function times(){D=texts.map((x,k)=>((opt.durs&&opt.durs[k])||autoDur(x)));T0=[];total=0;D.forEach(d=>{T0.push(total);total+=d;});}
+  function times(){D=texts.map((x,k)=>{const c=clipOf(x);return Math.max((opt.durs&&opt.durs[k])||autoDur(x),c?c.len+.5:0);});T0=[];total=0;D.forEach(d=>{T0.push(total);total+=d;});}
   times();
   let i=0,t=0,playing=false,speed=1,raf=0,last=0,waitVoice=false,ended=false;
 
@@ -68,7 +93,7 @@ function vplayer(el,n,render,opt){
   buildSegs();
   const ctr=h('span',{class:'ctr'});
   const bSpeed=h('button',{class:'vspeed','aria-label':'Speed',title:'Speed'},'1×');
-  const bVoice=h('button',{class:'vvoice','aria-label':'Narration on or off',title:'Narration (reads the captions aloud)'});
+  const bVoice=h('button',{class:'vvoice','aria-label':'Narration on or off',title:'Narration (a voice reads the captions)'});
   const bFull=h('button',{class:'vfullb','aria-label':'Full screen',title:'Full screen'},ico('full',18));
   if(!VO.ok)bVoice.style.display='none';
   bar.append(bPlay,bPrev,bNext,time,tl,ctr,bSpeed,bVoice,bFull);el.appendChild(bar);
@@ -91,7 +116,8 @@ function vplayer(el,n,render,opt){
   function show(k,fromPlay,frac){const nk=Math.max(0,Math.min(n-1,k));const changed=nk!==i||frac==null||!fromPlay;
     i=nk;t=T0[i]+(frac||0)*D[i];ended=false;if(changed)render(i,!!fromPlay);
     tick();ui();if(playing&&VO.on)narrate();}
-  function narrate(){waitVoice=true;const me=i;speak(api,texts[i],speed,()=>{if(i===me)waitVoice=false;});}
+  function narrate(){waitVoice=true;const me=i;speak(api,texts[i],speed,t-T0[i],()=>{if(i===me)waitVoice=false;});
+    const nx=ahead&&i<n-1&&clipOf(texts[i+1]);if(nx){ahead.preload='auto';ahead.src=nx.src;}}
   function loop(now){if(!playing)return;if(!el.isConnected){pause();return;}
     const dt=Math.min(.1,(now-last)/1000);last=now;
     const end=T0[i]+D[i];
@@ -99,7 +125,8 @@ function vplayer(el,n,render,opt){
       if(VO.on&&waitVoice){t=end-0.0005;}
       else if(i<n-1){t=end;show(i+1,true,0);}
       else{t=total;ui();tick();finish();return;}
-    }else t+=dt*speed;
+    }else{const at=VO.on&&waitVoice?spoken(api):null; /* wait while a recording is still loading */
+      if(at==null||t-T0[i]<at+.35)t+=dt*speed;}
     tick();ui();raf=requestAnimationFrame(loop);}
   function play(){if(playing)return;if(ended||t>=total-0.01){show(0,true,0);}
     ALL.forEach(p=>{if(p!==api)p.pause();});
@@ -138,6 +165,8 @@ function vplayer(el,n,render,opt){
     else if(e.key==='f'){e.stopPropagation();bFull.onclick();}
     else if(e.key==='Escape'&&el.classList.contains('vfull')){bFull.onclick();}});
   if(opt.clickStage)opt.clickStage.addEventListener('click',toggle);
+  el.captions=()=>texts; /* tools/voice/captions.py reads these */
+  el.recordings=()=>texts.filter(Boolean).map(x=>({text:x,src:(clipOf(x)||{}).src}));
   const api={host:el,show:(k,fp)=>show(k,fp,0),stop:pause,pause,play,get i(){return i;},el:bar,
     reset(m){pause();n=m;if(!opt.texts){texts=[];const cap=el.querySelector('.cap');for(let k=0;k<n;k++){try{render(k,false);}catch(e){}texts.push(cap?strip(cap.innerHTML):'');}}times();buildSegs();show(0);}};
   ALL.add(api);

@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.png binary
+*.mp3 binary
 
 # index.html is the built site: hide it from diffs and language stats
 index.html linguist-generated=true -diff

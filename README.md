@@ -29,6 +29,20 @@ The full list of topics is in the [study tree](docs/study-tree.md).
 7. A quiz that explains what you missed
 8. A separate exam answer tab, with short and long answers
 
+## Study tools
+
+Open **Tools** at the top of the website. Everything is made from the lessons.
+
+| Tool | What it does |
+|---|---|
+| Flash cards | Key words from every lesson. Cards you forget come back sooner, cards you know come back later |
+| Match game | Join six words to their meanings against the clock |
+| Practice test | 10, 20 or 30 mixed questions, with your weak topics at the end |
+| Exam writing | Write an answer and check it against the model answer, or make a full practice paper |
+| My mistakes | Keeps every question you got wrong until you get it right |
+| Revision sheet | One module on one page, in book order, ready to print |
+| Exam planner | Turns your exam dates into a short list for today |
+
 Each subject also has a clickable mind map. You can search every topic, and your progress is saved in your browser.
 
 | Lesson animation | Subject mind map |

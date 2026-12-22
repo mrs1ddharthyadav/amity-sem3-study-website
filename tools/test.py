@@ -2,6 +2,7 @@
 
 Usage:  python3 -u tools/test.py             every lesson (slow, prints at the end)
         ONLY=gc:1.1 python3 -u tools/test.py    only lessons whose id starts with gc:1.1
+        ONLY=none python3 tools/test.py         skip the lessons, test everything else (fast)
         CHROME=/path/to/chrome ...              use a specific browser
 Needs:  pip install playwright && playwright install chromium
 """
@@ -128,6 +129,45 @@ with sync_playwright() as p:
         pg.evaluate(f"location.hash='map-{sk}'");pg.wait_for_timeout(250);pg.click('#mmAll');pg.wait_for_timeout(500)
         nn=pg.evaluate("document.querySelectorAll('.mmn.lv3').length");tot=pg.evaluate(f"window.__app.flat.filter(f=>f.id.startsWith('{sk}:')).length")
         ok(f'mind map {sk} shows every part in book order',nn==tot,f'{nn}/{tot}')
+    # study tools
+    T=lambda h:(pg.evaluate(f"location.hash={json.dumps(h)}"),pg.wait_for_timeout(300))
+    store=lambda k:pg.evaluate(f"JSON.parse(localStorage.getItem('bca-sem3-study.v1')).{k}")
+    T('');ok('home lists the study tools',pg.evaluate("document.querySelectorAll('.tcard').length")==7)
+    pg.click('#openTools');pg.wait_for_timeout(200);ok('Tools button opens the tools page',pg.inner_text('#main h1')=='Study tools')
+    cards0=len(store('cards'));T('cards/gc/0');pg.click('#startCards')
+    for g in (0,1):
+        pg.click('.bigcard');pg.click(f'.grades [data-g="{g}"]')
+    n=0
+    while pg.query_selector('.bigcard') and n<40:
+        pg.keyboard.press('Space');pg.keyboard.press('3');n+=1
+    ok('flash card round finishes; a forgotten card came back',n==14 and 'Round finished' in pg.inner_text('#tool'),str(n))
+    ok('flash cards are saved',len(store('cards'))==cards0+15,str(len(store('cards'))))
+    pg.evaluate("(()=>{const s=window.__app.st;for(const k in s.cards)s.cards[k].d=0;})()");T('cards/gc');ok('old cards come back for review',pg.inner_text('.nums b')=='15',pg.inner_text('.nums b'))
+    T('match/net/1');pg.click('.mt.a >> nth=0');w=pg.get_attribute('.mt.sel','data-i');pg.click(f'.mt.b:not([data-i="{w}"]) >> nth=0');ok('a wrong match counts a slip','1 slip' in pg.inner_text('#mslip'))
+    for i in range(6):
+        pg.click(f'.mt.a[data-i="{i}"]');pg.click(f'.mt.b[data-i="{i}"]')
+    ok('match game ends when all six are joined','All matched' in pg.inner_text('#mend'))
+    T('test/stats');pg.click('#startTest');pg.wait_for_timeout(100)
+    for i in range(9):
+        pg.click('.opt >> nth=0');pg.click('#tnext')
+    pg.click('#tend');ok('test warns about unanswered questions','1 question' in pg.inner_text('#tsure'));pg.click('#tyes')
+    right=int(pg.inner_text('.nums b').split('/')[0]);ok('test explains every wrong answer',pg.evaluate("document.querySelectorAll('.fix').length")==10-right)
+    m0=pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('stats:')).length");ok('wrong answers go to My mistakes',m0>=10-right,str(m0))
+    T('mistakes/stats');q=pg.inner_text('.qq .q')
+    pg.evaluate("""(()=>{const t=document.querySelector('.qq .q').innerHTML;for(const l of Object.values(LESSONS))for(const q of l.quiz){const d=document.createElement('p');d.innerHTML=q.q;if(d.innerHTML===t){document.querySelector('.opt[data-o="'+q.answer+'"]').click();return;}}})()""");pg.wait_for_timeout(100)
+    ok('a fixed mistake leaves the list',pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('stats:')).length")==m0-1,q)
+    T('write/l/gc-1-1-2');pg.click('#one');pg.fill('#ans','We must minimise energy consumption by purchasing green energy.');pg.click('#check')
+    ok('exam writing finds the points that were typed',pg.evaluate("[...document.querySelectorAll('.points2 input')].filter(x=>x.checked).length")>=2);ok('model answer is shown',len(pg.inner_text('#model .ans'))>300)
+    pg.click('[data-r="1"]');ok('the written answer is saved',any('minimise' in (v.get('t') or '') for v in store('exam').values()))
+    T('write/dbms');pg.click('#paper');ok('question paper has 11 questions from different lessons',pg.evaluate("document.querySelectorAll('.pq').length")==11 and pg.evaluate("new Set([...document.querySelectorAll('.pq .from')].map(a=>a.hash)).size")==11)
+    for sk in ['gc','java','net','dbms','stats']:
+        for mi in range(5):
+            T(f'sheet/{sk}/{mi}');got=pg.evaluate("[...document.querySelectorAll('.rsheet h4 a')].map(a=>a.hash)");want=pg.evaluate(f"window.__app.flat.filter(f=>f.subj.key==='{sk}'&&f.mi==={mi}).map(f=>window.__app.H(f.id))")
+            ok(f'revision sheet {sk} {mi} has every part in book order',got==want and len(got)>0,f'{len(got)}/{len(want)}')
+    pg.click('#hide');ok('meanings can be hidden',pg.evaluate("getComputedStyle(document.querySelector('.rsheet dd')).color")=='rgba(0, 0, 0, 0)')
+    T('plan');day=pg.evaluate("(()=>{const d=new Date(Date.now()+20*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()")
+    pg.fill('#d-java',day);pg.wait_for_timeout(200);ok('planner shares out the lessons','20 days left' in pg.inner_text('#tool') and pg.evaluate("document.querySelectorAll('.today ol li').length")>0,pg.inner_text('.pdate:nth-of-type(2) small'))
+    pg.reload();pg.wait_for_timeout(400);ok('exam date survives reload',pg.input_value('#d-java')==day)
     # search
     pg.click('#openSearch');pg.wait_for_timeout(150);ok('search opens',pg.is_visible('#q'))
     pg.fill('#q','join');pg.wait_for_timeout(200);vis=pg.evaluate("[...document.querySelectorAll('#results a')].map(a=>a.dataset.id)")
@@ -139,7 +179,7 @@ with sync_playwright() as p:
     ok('search result opens lesson and closes search',pg.inner_text('.lesson-head h2').startswith('2.2.5') and not pg.is_visible('#q'))
     # mobile
     m=b.new_context(viewport={'width':375,'height':780},is_mobile=True,has_touch=True);mp=m.new_page();mp.on('pageerror',lambda e: errs.append('M '+str(e)))
-    for h in ['','s-net','m-dbms-2','m-java-0','map-net','map-gc-0']:
+    for h in ['','s-net','m-dbms-2','m-java-0','map-net','map-gc-0','tools','cards/net/1','cards/l/net-4-5-2','match/net/3','test/java','write/dbms','mistakes','sheet/net/3','sheet/stats/4','sheet/java/2','plan']:
         mp.goto(url+'#'+h);mp.wait_for_timeout(300);ow=mp.evaluate("document.documentElement.scrollWidth");ok(f'mobile no horizontal scroll page #{h}',ow<=380,str(ow))
     for lid in [x for x in ready if not ONLY or any(x.startswith(o) for o in ONLY.split(','))]:
         mp.goto(url+'#'+lid.replace(':','-').replace('.','-').replace('/','-'));mp.wait_for_timeout(250)

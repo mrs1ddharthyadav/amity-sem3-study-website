@@ -51,13 +51,18 @@ function deEmoji(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
   list.forEach(n=>{const span=document.createElement('span');span.innerHTML=esc(n.nodeValue).replace(A.EMO_RX,(m,e)=>'<span class="emo">'+I(A.EMO[e],17)+'</span>');n.replaceWith(...span.childNodes);});}
 new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&!n.closest('svg'))deEmoji(n);else if(n.nodeType===3&&n.parentNode&&!n.parentNode.closest('svg,.emo')){A.EMO_RX.lastIndex=0;if(A.EMO_RX.test(n.nodeValue))deEmoji(n.parentNode);}}));}).observe(main,{childList:true,subtree:true});
 
+/* ---------- study tools (tools.js) ---------- */
+const TL=window.TOOLS({A,I,h,esc,flat,byId,bySlug,LES,st,save,bump,H,SHORT,HEX,TINT,roman,modTitle,setSubj,crumbs,main,toast,confetti,plural,subjOf});
+$('#openTools').innerHTML=I('cards',18)+'<span>Tools</span>';
+
 /* ---------- routing ---------- */
 let cur=null;
 function route(){
   const raw=decodeURIComponent(location.hash.slice(1));
   main.classList.remove('enter');void main.offsetWidth;if(!RM)main.classList.add('enter');
   let m;
-  if((m=/^map-(\w+?)(?:-(\d+))?$/.exec(raw))&&subjOf(m[1])){cur=null;mindMap(subjOf(m[1]),m[2]!=null&&subjOf(m[1]).modules[+m[2]]?+m[2]:null);}
+  if(TL.open(raw))cur=null;
+  else if((m=/^map-(\w+?)(?:-(\d+))?$/.exec(raw))&&subjOf(m[1])){cur=null;mindMap(subjOf(m[1]),m[2]!=null&&subjOf(m[1]).modules[+m[2]]?+m[2]:null);}
   else if((m=/^s-(\w+)$/.exec(raw))&&subjOf(m[1])){cur=null;subjectPage(subjOf(m[1]));}
   else if((m=/^m-(\w+)-(\d+)$/.exec(raw))&&subjOf(m[1])&&subjOf(m[1]).modules[+m[2]]){cur=null;modulePage(subjOf(m[1]),+m[2]);}
   else{const f=bySlug[raw]||byId[raw.replace(/^\//,'')];
@@ -76,7 +81,7 @@ function home(){setSubj(null);crumbs([]);
   TREE.forEach(sj=>{const c=count(flat.filter(f=>f.subj===sj));
     s+=`<a class="scard" href="#s-${sj.key}" style="--subj:${HEX[sj.key]};--tint:${TINT[sj.key]}"><div class="pic">${A.ILL[sj.key]||''}</div><div class="body"><h3>${esc(sj.name)}</h3><div class="meta">${sj.code} · ${sj.modules.length} modules · ${plural(c.r,'lesson')} ready</div>
     <div class="foot">${bar(100*c.d/c.n)}<span>${c.d}/${c.n}</span></div></div></a>`;});
-  s+='</div>';
+  s+='</div>'+TL.homeBlock();
   const gaps=flat.filter(f=>f.note).map(f=>`<li><a href="${H(f.id)}">${esc(f.subj.name)} ${esc(f.num)}</a>: ${esc(f.note)}</li>`)
     .concat(TREE.flatMap(t=>t.modules.filter(m=>m.note).map(m=>`<li>${esc(t.name)} ${esc(m.name)}: ${esc(m.note)}</li>`)))
     .concat(TREE.flatMap(t=>t.modules.flatMap(m=>m.topics.filter(x=>x.note).map(x=>`<li>${esc(t.name)} ${esc(x.num)} ${esc(x.name)}: ${esc(x.note)}</li>`))))
@@ -87,7 +92,7 @@ function home(){setSubj(null);crumbs([]);
 /* ---------- subject ---------- */
 function subjectPage(sj){setSubj(sj.key);crumbs([['Home','#'],[SHORT[sj.key],null]]);
   const all=flat.filter(f=>f.subj===sj),c=count(all);
-  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p><p><a class="btn" href="#map-${sj.key}">See the whole subject as a mind map ${I('right',18)}</a></p></div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
+  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p><p><a class="btn" href="#map-${sj.key}">See the whole subject as a mind map ${I('right',18)}</a></p>${TL.row(sj.key,['cards','test','write'])}</div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
   sj.modules.forEach((m,mi)=>{const mc=count(all.filter(f=>f.mod===m));
     s+=`<a class="mod" href="#m-${sj.key}-${mi}"><div class="rn">${roman(m,mi)}</div><div><h3>${esc(modTitle(m))}${m.note?' <span class="flag">check title</span>':''}</h3><div class="meta">${plural(m.topics.length,'topic')} · ${mc.n} subtopics${mc.r?` · <span class="ready">${plural(mc.r,'lesson')} ready</span>`:''}</div>${bar(100*mc.d/mc.n)}</div><span class="arrow">${I('right',22)}</span></a>`;});
   main.innerHTML=s+'</div>';}
@@ -101,7 +106,7 @@ function modulePage(sj,mi){setSubj(sj.key);const m=sj.modules[mi];
   const all=flat.filter(f=>f.subj===sj&&f.mi===mi),c=count(all);
   const okey='mod:'+sj.key+mi;let open=st.open[okey];
   if(open==null){const l=st.last&&byId[st.last];open=l&&l.subj===sj&&l.mi===mi?l.ti:Math.max(0,m.topics.findIndex(t=>t.subs.some(x=>!st.done[x.id])));}
-  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p><p style="margin:12px 0 0"><a class="btn ghost" href="#map-${sj.key}-${mi}">Mind map of this module</a></p></section><div class="topics">`;
+  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p><p style="margin:12px 0 0"><a class="btn ghost" href="#map-${sj.key}-${mi}">Mind map of this module</a></p>${TL.row(sj.key+'/'+mi,['cards','match','test','write','sheet'])}</section><div class="topics">`;
   m.topics.forEach((t,ti)=>{const tc=count(all.filter(f=>f.ti===ti));
     s+=`<div class="topic${ti===open?' open':''}" data-ti="${ti}"><button aria-expanded="${ti===open}"><span class="tn">${esc(t.num)}</span><span><h3>${esc(t.name)}</h3><span class="meta">${plural(tc.n,'part')}${tc.r?' · '+tc.r+' ready':''}${tc.d?' · '+tc.d+' studied':''}</span></span><span class="chev">${I('down',22)}</span></button>
     <div class="subs"><div><ol>${flat.filter(f=>f.subj===sj&&f.mi===mi&&f.ti===ti).map(subRow).join('')}</ol></div></div></div>`;});
@@ -192,7 +197,7 @@ function showLesson(f){
   const lab=()=>{db.innerHTML=st.done[id]?I('check',18)+' Marked as studied (tap to undo)':'Mark this subtopic as studied';db.className='btn'+(st.done[id]?' done':' subj');};lab();
   db.onclick=()=>{if(st.done[id])delete st.done[id];else{st.done[id]=Date.now();bump(2);confetti();toast('Saved. '+esc(f.num)+' is marked as studied.');}save();lab();updateTop();};
   ex.onclick=()=>{sw(true);window.scrollTo({top:0,behavior:RM?'auto':'smooth'});};
-  fin.querySelector('.acts').append(db,ex);s7.appendChild(fin);s7.insertAdjacentHTML('beforeend',navBtns(f));
+  fin.querySelector('.acts').append(db,ex);s7.appendChild(fin);fin.insertAdjacentHTML('beforeend','<p class="lead" style="margin:20px 0 0">Make it stick:</p>'+TL.row('l/'+f.slug,['cards','match','write']));s7.insertAdjacentHTML('beforeend',navBtns(f));
 
   // step footers
   boxes.forEach((b,i)=>{if(i===7)return;const ft=h('div',{class:'foot'});
@@ -240,7 +245,7 @@ function renderQuiz(el,qs,id,onEnd){
     const order=qq.options.map((o,k)=>k).sort(()=>Math.random()-.5);
     order.forEach((oi,pos)=>{const b=h('button',{class:'opt'});b.innerHTML=String.fromCharCode(65+pos)+'. '+qq.options[oi];d.appendChild(b);
       b.onclick=()=>{d.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));void b.offsetWidth;const ok=oi===qq.answer;b.classList.add(ok?'right':'wrong');
-        if(first[qi]==null)first[qi]=ok;
+        if(first[qi]==null){first[qi]=ok;if(!ok)TL.missed(id,qi);}
         fb.className='fb '+(ok?'ok':'no');
         fb.innerHTML=ok?'✔ Correct. '+qq.explain:'✘ Not quite. <b>What you missed:</b> '+((qq.miss&&qq.miss[oi])||'')+' <br>Try again: think about '+(qq.hint||'the big idea')+'.';
         if(ok){const nb=h('button',{class:'btn primary qnext'},qi<qs.length-1?'Next question '+I('right',18):'Finish the lesson '+I('right',18));nb.onclick=()=>qi<qs.length-1?show(qi+1):onEnd();fb.appendChild(h('div',null,'')).appendChild(nb);}

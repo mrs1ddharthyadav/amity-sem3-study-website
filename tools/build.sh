@@ -11,7 +11,7 @@ python3 - "$S" "${OUT:-$W/index.html}" <<'PY'
 import re,sys
 S,out=sys.argv[1],sys.argv[2]
 html=open(S+'/index.html').read()
-html=html.replace('<link rel="stylesheet" href="css/app.css">','<style>\n'+open(S+'/css/app.css').read()+'\n</style>')
+html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>\n'+open(S+'/'+m.group(1)).read()+'\n</style>',html)
 html=re.sub(r'<script src="([^"]+)"></script>',lambda m:'<script>\n'+open(S+'/'+m.group(1)).read().replace('</script','<\\/script')+'\n</script>',html)
 open(out,'w').write(html);print('built',out,len(html),'bytes')
 PY

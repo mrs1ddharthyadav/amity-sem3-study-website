@@ -88,7 +88,7 @@ function cards(sc){
     keys(e=>{if(!q.length)return;if(e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('a,.grades button'))return;e.preventDefault();turn();}else if(open&&/^[123]$/.test(e.key)){e.preventDefault();rate(+e.key-1);}});
     function show(){open=false;const c=q[0],r=st.cards[c.key]||{b:0},sw=st.opt.swap;const front=sw?c.b:c.a,back=sw?c.a:c.b;
       box.innerHTML=`<div class="runbar"><span>${total-q.length} of ${total} done</span><div class="bar"><i style="width:${100*(total-q.length)/total}%"></i></div></div>
-      <button class="bigcard${sw?' swap':''}" aria-label="Turn the card"><span class="in"><span class="f"><span class="ct">${front}</span><small>Tap to turn</small></span><span class="b" aria-hidden="true"><span class="ct">${back}</span></span></span></button>
+      <button class="bigcard${sw?' swap':''}"><span class="in"><span class="f"><span class="ct">${front}</span><small>Tap to turn</small></span><span class="b" aria-hidden="true"><span class="ct">${back}</span></span></span></button>
       <p class="under">${from(c.f)}</p>
       <div class="grades" hidden><button data-g="0"><b>Forgot</b><small>again in this round</small></button><button data-g="1"><b>Nearly</b><small>tomorrow</small></button><button data-g="2"><b>Knew it</b><small>${gapText(GAP[Math.min(5,r.b+1)])}</small></button></div>`;
       $('.bigcard').onclick=turn;$$('.grades button').forEach(b=>b.onclick=()=>rate(+b.dataset.g));}
@@ -153,7 +153,7 @@ function test(sc){
       $('#tend').onclick=()=>{const n=qs.filter(y=>y.got==null).length;if(!n)return end();
         $('#tsure').innerHTML=`<span class="note" style="display:block">You have not answered ${plural(n,'question')}. <button class="btn ghost" id="tyes">Finish anyway</button></span>`;$('#tyes').onclick=end;};}
     function end(){close();focusOn(false);const good=qs.filter(x=>x.got===x.q.answer),bad=qs.filter(x=>x.got!==x.q.answer);
-      bad.forEach(x=>missed(x.key,true));bump(qs.length);save();
+      good.forEach(x=>missed(x.key,false));bad.forEach(x=>missed(x.key,true));bump(qs.length);save();
       const weak=[...new Set(bad.map(x=>x.f))].sort((a,b)=>a.k-b.k),pct=Math.round(100*good.length/qs.length);
       const by=new Map();qs.forEach(x=>{const n=SHORT[x.f.subj.key]+', Module '+roman(x.f.mod,x.f.mi);const r=by.get(n)||[0,0];r[1]++;if(x.got===x.q.answer)r[0]++;by.set(n,r);});
       box.innerHTML=`<div class="card"><div class="nums"><div><b>${good.length} / ${qs.length}</b><span>correct</span></div><div><b>${pct}%</b><span>score</span></div><div><b>${clock(Math.min(secs(),timed?limit:Infinity))}</b><span>time used</span></div></div>
@@ -247,20 +247,23 @@ function sheet(sc){
 
 /* ---------- exam planner ---------- */
 const parseDay=s=>{const p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return p?dayNo(new Date(+p[1],p[2]-1,+p[3])):null;};
-/* finish the lessons in the first four fifths of the days and keep the rest for revision */
+/* finish the lessons in the first four fifths of the days and keep the rest for revision.
+   The first revision day is fixed when the date is set, so it does not slide towards the exam. */
+const revStart=(d,t0)=>d-(d>t0?Math.max(1,Math.round((d-t0)/5)):0);
 function planFor(sj){const d=parseDay(st.plan[sj.key]);if(d==null)return null;const all=flat.filter(f=>f.subj===sj&&LES[f.id]),t0=dayNo();
   const madeToday=all.filter(f=>st.done[f.id]&&dayNo(new Date(st.done[f.id]))===t0).length,todo=all.filter(f=>!st.done[f.id]);
-  const days=d-t0,rev=days>0?Math.max(1,Math.round(days/5)):0,learn=Math.max(1,days-rev);
+  const days=d-t0,rs=st.plan[sj.key+':rev']||revStart(d,t0);
+  const late=t0>=rs,rev=late?0:d-rs,learn=Math.max(1,late?days:rs-t0);   /* late: share what is left over all the days left */
   const goal=Math.ceil((todo.length+madeToday)/learn);
   return {sj,days,rev,left:todo.length,goal,today:days>0?todo.slice(0,Math.max(0,goal-madeToday)):[],madeToday};}
 function plan(){
   const box=page('plan',null,'Add your exam dates. The planner shares the lessons over the days you have and keeps the last days free for revision.');
   function draw(){const ps=TREE.map(planFor);const on=ps.filter(Boolean).filter(p=>p.days>=0).sort((a,b)=>a.days-b.days);
     const due=cardStats(flat).due,miss=mistakeList(flat).length;
-    const say=p=>{if(!p)return 'No date yet';if(p.days<0)return 'This exam is over';const w=p.days===0?'Exam is today':p.days===1?'Exam is tomorrow':p.days+' days left';if(!p.left)return w+'. All lessons studied, so revise now.';return w+'. '+plural(p.left,'lesson')+' left'+(p.days?`, about ${p.goal} a day, then ${plural(p.rev,'day')} to revise.`:'.');};
+    const say=p=>{if(!p)return 'No date yet';if(p.days<0)return 'This exam is over';const w=p.days===0?'Exam is today':p.days===1?'Exam is tomorrow':p.days+' days left';if(!p.left)return w+'. All lessons studied, so revise now.';return w+'. '+plural(p.left,'lesson')+' left'+(p.days?`, about ${p.goal} a day${p.rev?`, then ${plural(p.rev,'day')} to revise`:''}.`:'.');};
     box.innerHTML=`<div class="card"><h3 style="margin-top:0">Exam dates</h3>${TREE.map((sj,i)=>`<div class="pdate" style="--subj:${HEX[sj.key]}"><label for="d-${sj.key}"><b>${esc(sj.name)}</b><small>${say(ps[i])}</small></label><input type="date" id="d-${sj.key}" data-s="${sj.key}" value="${esc(st.plan[sj.key]||'')}"></div>`).join('')}</div>
     <div class="card"><h3 style="margin-top:0">Today</h3>${on.length||due||miss?`<ul class="plain today">${due?`<li><a href="#cards">Review ${plural(due,'flash card')}</a></li>`:''}${miss?`<li><a href="#mistakes">Fix ${plural(miss,'mistake')}</a></li>`:''}${on.map(p=>`<li style="--subj:${HEX[p.sj.key]}"><b>${esc(SHORT[p.sj.key])}</b> ${p.today.length?`<span>${plural(p.today.length,'lesson')}${p.madeToday?` more (${p.madeToday} done today)`:''}</span><ol>${p.today.slice(0,6).map(f=>`<li><a href="${H(f.id)}">${esc(f.num)} ${esc(f.name)}</a></li>`).join('')}</ol>${p.today.length>6?`<small>and ${p.today.length-6} more after these</small>`:''}`:!p.left||p.days===0?`<span>Revise: <a href="${link('sheet',p.sj.key+'/0')}">revision sheets</a>, <a href="${link('test',p.sj.key)}">practice test</a></span>`:`<span>Done for today. ${plural(p.madeToday,'lesson')} studied.</span>`}</li>`).join('')}</ul>`:'<p class="lead" style="margin:0">Add an exam date above and your list for today will show here.</p>'}</div>`;
-    $$('input[type=date]').forEach(i=>i.onchange=()=>{if(i.value)st.plan[i.dataset.s]=i.value;else delete st.plan[i.dataset.s];save();draw();});}
+    $$('input[type=date]').forEach(i=>i.onchange=()=>{const k=i.dataset.s,d=parseDay(i.value);if(d!=null){st.plan[k]=i.value;st.plan[k+':rev']=revStart(d,dayNo());}else{delete st.plan[k];delete st.plan[k+':rev'];}save();draw();});}
   draw();}
 
 /* ---------- list of tools + blocks used on other pages ---------- */

@@ -1,4 +1,4 @@
-# Semester III Study Tree (from your Amity course books)
+# Semester III Study Tree (from the Amity course books)
 
 Numbers and names are copied from each book's Contents page. ⚠️ marks a gap or a printing problem in the book.
 

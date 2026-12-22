@@ -1,12 +1,20 @@
-import json,re,os
+"""Browser checks for the built site (index.html). Run tools/build.sh first.
+
+Usage:  python3 -u tools/test.py             every lesson (slow, prints at the end)
+        ONLY=gc:1.1 python3 -u tools/test.py    only lessons whose id starts with gc:1.1
+        CHROME=/path/to/chrome ...              use a specific browser
+Needs:  pip install playwright && playwright install chromium
+"""
+import json,re,os,sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
-url='file:///tmp/build/study-sem3.html'
+url=(Path(__file__).resolve().parent.parent/'index.html').as_uri()
 res=[];errs=[]
 def ok(name,cond,info=''):
     res.append(('PASS' if cond else 'FAIL',name,info))
 EMO=re.compile('[💻🖥🗄🔀🌐🌍🔑🔗🏢💰🌱♻]')
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':1366,'height':900})
     pg=ctx.new_page()
     pg.on('pageerror',lambda e: errs.append(str(e)))
@@ -146,3 +154,4 @@ fails=[r for r in res if r[0]=='FAIL']
 for r in res:
     if r[0]=='FAIL':print(r)
 print(len(res),'checks,',len(fails),'failed; errors:',errs[:5])
+sys.exit(1 if fails or errs else 0)

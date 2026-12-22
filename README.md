@@ -1,19 +1,73 @@
-# BCA Semester III study website (Amity)
+# BCA Semester III Study Website
 
-## 👉 [Open the study website](https://mrs1ddharthyadav.github.io/amity-sem3-study-website/)
+An interactive study website for the five BCA Semester III subjects at Amity. It covers all 490 subtopics in the same order as the course books, and works on a phone or laptop without an account.
 
-Link: https://mrs1ddharthyadav.github.io/amity-sem3-study-website/
+### [Open the website](https://mrs1ddharthyadav.github.io/amity-sem3-study-website/)
 
-Offline study site for the five Sem III subjects: Green Computing, OOP Using Java, Network Basics, Intro to DBMS and Computational Statistics. All 490 subtopics have a full lesson, in book order.
+![Home page showing the five subjects](docs/images/home.png)
 
-**New:** every lesson's "Watch it" animation now plays like a video (timeline you can drag, chapters, full screen, optional narration using the browser's own voice). Green Computing 1.1.1 has a full illustrated explainer video. Each subject also has a clickable **mind map** (subject page, "See the whole subject as a mind map").
+## Subjects
 
-**To use it:** click the link above. To use it offline, download `index.html` and open it in any browser (also works on a phone). No account needed, and the downloaded file needs no internet; progress is saved in that browser.
+| Subject | Code | Modules | Lessons |
+|---|---|:---:|:---:|
+| Green Computing | CSE433 | 5 | 116 |
+| Object Oriented Programming Using Java | CSIT120 | 5 | 81 |
+| Network Basics | CSIT127 | 5 | 123 |
+| Introduction to Database Management Systems | CSIT132 | 5 | 81 |
+| Computational Statistics | CSIT139 | 5 | 89 |
 
-- `index.html`: the single self-contained build
-- `src/`: source (CSS, JS, lessons per subject in `src/js/lessons/`)
-- `tools/`: `build.sh` rebuilds `index.html`, `test.py` runs browser checks
-- `semester-3-study-tree.md`: the full topic tree from the course books
-- `README.txt`: detailed notes on what is in each lesson
+The full list of topics is in the [study tree](docs/study-tree.md).
 
-Course PDFs are not included.
+## What each lesson has
+
+1. The big idea in short points
+2. An everyday analogy
+3. An animation you can play, pause and step through
+4. A model you can change to see what happens
+5. A worked example
+6. A side-by-side comparison of things that are easy to mix up
+7. A quiz that explains what you missed
+8. A separate exam answer tab, with short and long answers
+
+Each subject also has a clickable mind map. You can search every topic, and your progress is saved in your browser.
+
+| Lesson animation | Subject mind map |
+|---|---|
+| ![An animated lesson](docs/images/lesson.png) | ![A subject mind map](docs/images/mind-map.png) |
+
+## Use it offline
+
+Download [`index.html`](index.html) and open it in any browser. The whole website is in that one file, so it needs no internet.
+
+## Project structure
+
+```
+index.html      The built website, served by GitHub Pages
+src/            Source code: page, styles, scripts and lessons
+  js/lessons/   One file of lessons per subject
+tools/          Build script and browser tests
+docs/           Study tree, book corrections, notes and screenshots
+```
+
+## Make changes
+
+You need Bash, Python 3 and Node.js. Edit the files in `src/`, not `index.html`, then rebuild:
+
+```bash
+bash tools/build.sh
+```
+
+To run the browser tests:
+
+```bash
+pip install playwright
+playwright install chromium
+ONLY=gc:1.1 python3 tools/test.py   # lessons in Green Computing 1.1
+python3 tools/test.py               # every lesson (slow)
+```
+
+## About the content
+
+Topic names and order come from the course books. Where a book has a gap or a mistake, the lesson says so, and [book corrections](docs/book-corrections.md) lists them all. The course books themselves are not included here.
+
+This is a student study project, not an official Amity University website.

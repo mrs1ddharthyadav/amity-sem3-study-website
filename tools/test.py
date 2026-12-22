@@ -153,6 +153,13 @@ with sync_playwright() as p:
     pg.click('#tend');ok('test warns about unanswered questions','1 question' in pg.inner_text('#tsure'));pg.click('#tyes')
     right=int(pg.inner_text('.nums b').split('/')[0]);ok('test explains every wrong answer',pg.evaluate("document.querySelectorAll('.fix').length")==10-right)
     m0=pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('stats:')).length");ok('wrong answers go to My mistakes',m0>=10-right,str(m0))
+    pg.evaluate("(()=>{for(const l of Object.values(LESSONS).filter(l=>l.id.startsWith('dbms:')))l.quiz.forEach((q,i)=>window.__app.st.miss[l.id+'#'+i]=1);})()")
+    d0=pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('dbms:')).length");T('test/dbms');pg.click('#startTest')
+    for i in range(10):
+        pg.evaluate("(()=>{const t=document.querySelector('.qq .q').innerHTML;for(const l of Object.values(LESSONS))for(const q of l.quiz){const d=document.createElement('p');d.innerHTML=q.q;if(d.innerHTML===t){document.querySelector('.opt[data-o=\"'+q.answer+'\"]').click();return;}}})()")
+        if i<9: pg.click('#tnext')
+    pg.click('#tend');right=int(pg.inner_text('.nums b').split('/')[0]);d1=pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('dbms:')).length")
+    ok('a right answer in a test clears the old mistake',right>0 and d1==d0-right,f'{d0} {d1} {right}')
     T('mistakes/stats');q=pg.inner_text('.qq .q')
     pg.evaluate("""(()=>{const t=document.querySelector('.qq .q').innerHTML;for(const l of Object.values(LESSONS))for(const q of l.quiz){const d=document.createElement('p');d.innerHTML=q.q;if(d.innerHTML===t){document.querySelector('.opt[data-o="'+q.answer+'"]').click();return;}}})()""");pg.wait_for_timeout(100)
     ok('a fixed mistake leaves the list',pg.evaluate("Object.keys(window.__app.st.miss).filter(k=>k.startsWith('stats:')).length")==m0-1,q)
@@ -168,6 +175,9 @@ with sync_playwright() as p:
     T('plan');day=pg.evaluate("(()=>{const d=new Date(Date.now()+20*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()")
     pg.fill('#d-java',day);pg.wait_for_timeout(200);ok('planner shares out the lessons','20 days left' in pg.inner_text('#tool') and pg.evaluate("document.querySelectorAll('.today ol li').length")>0,pg.inner_text('.pdate:nth-of-type(2) small'))
     pg.reload();pg.wait_for_timeout(400);ok('exam date survives reload',pg.input_value('#d-java')==day)
+    # six days pass: the revision days must stay at four
+    pg.evaluate("(()=>{const D=Date;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+6*864e5);}static now(){return D.now()+6*864e5;}};})()")
+    T('tools');T('plan');t=pg.inner_text('#tool');ok('revision days do not shrink as days pass','14 days left' in t and 'then 4 days to revise' in t,t[:200])
     # search
     pg.click('#openSearch');pg.wait_for_timeout(150);ok('search opens',pg.is_visible('#q'))
     pg.fill('#q','join');pg.wait_for_timeout(200);vis=pg.evaluate("[...document.querySelectorAll('#results a')].map(a=>a.dataset.id)")

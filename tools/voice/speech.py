@@ -56,7 +56,8 @@ def say(t, lesson=''):
     t = t.replace('2.0/3.0', '2.0 or 3.0').replace('GRID / wireless', 'grid or wireless').replace('Blocked / Waiting', 'Blocked, or waiting').replace('#define', 'define')
     t = t.replace('68.6 in', '68.6 inches').replace('try/catch', 'try-catch').replace('Hospital/staff/cse', 'Hospital, staff, cse').replace('Hospital/Staff/cse', 'Hospital, staff, cse')
     t = re.sub(r'(?<=\d) m\b(?=[;.,]| )(?! ?[+×])', ' metres', t) if lesson.startswith('net') else re.sub(r'\bcf\b', 'cumulative frequency', t)
-    t = t.replace('sigma (σ)', 'sigma').replace('(σ)', '').replace('(∪)', '').replace('(∩)', '').replace('(−)', '').replace('2008–09', '2008 to 2009')
+    t = t.replace('Sigma (σ)', 'sigma').replace('sigma (σ)', 'sigma').replace('σ (sigma)', 'sigma').replace('× 1018', '× 10¹⁸').replace('24×7', '24 7').replace('24 × 7', '24 7')
+    t = re.sub(r'\brs =', 'r s =', t).replace('(σ)', '').replace('(∪)', '').replace('(∩)', '').replace('(−)', '').replace('2008–09', '2008 to 2009')
     t = t.replace('μ(2)′ + μ(1)′', 'the second factorial moment plus the first').replace('3 : 2 : 1', '3 to 2 to 1').replace('±3 SD', '±3 standard deviations')
     t = re.sub(r'matches (\d+ right rows?) →', r'matches \1, giving', t)
     t = t.replace(' / ', ', ') if re.search(r'[a-z] / [a-z]', t) else t
@@ -71,6 +72,17 @@ def say(t, lesson=''):
     t = re.sub(r'(\w)-(\w)-(\w)-(\w)(?:-(\w))?(?:-(\w))?\b', lambda m: ', '.join(g for g in m.groups() if g) if all(len(g) == 1 for g in m.groups() if g) else m[0], t)
     for k in sorted(WORDS, key=len, reverse=True):
         t = re.sub(r'(?<![\w.])' + re.escape(k) + (r'(?!\w)' if k[-1] != '.' else ''), WORDS[k], t)
+    # lists that are cut short
+    t = re.sub(r'(, \d+) … (?=\d)', r'\1, and so on to ', t)
+    t = t.replace('1,062.5 … June', '1,062.5, and so on to June')
+    t = re.sub(r'(?<=\d) … (?=[\d−])', ' to ', t)
+    t = re.sub(r'(?<=\d),? ?…(?=[) :]|$)', ', and so on', t)
+    # brackets that multiply
+    if maths:
+        t = re.sub(r'(?<![\w.])(\d+)\((?=[\d−(NnQ])', r'\1 times (', t)
+        t = re.sub(r'\)\((?=[\d−kXY])', ') times (', t)
+        t = re.sub(r'times \((\d+)\)\((\d+)\)', r'times \1 times \2', t)
+    t = t.replace('US$ 20 billion', '20 billion US dollars').replace('AND the address with the mask', 'combine the address with the mask using AND')
     # money and grouped numbers
     t = re.sub(r'₹\s?([\d,.]+)k\b', r'\1 thousand rupees', t).replace('(₹000)', 'in thousand rupees').replace('(₹)', 'in rupees')
     t = re.sub(r'₹\s?([\d,]+(?:\.\d+)?)( (?:lakh|crore|million|billion))?', r'\1\2 rupees', t).replace('₹', 'rupees ')
@@ -79,7 +91,8 @@ def say(t, lesson=''):
     t = re.sub(r'\b0,1,1,1\b', '0, 1, 1, 1', t)
     # addresses, dotted names, binary, section numbers
     t = re.sub(r'\b\d+(?:\.\d+){2,}\b', lambda m: ' dot '.join(m[0].split('.')), t)
-    t = re.sub(r'\b[01]{4,}\b', lambda m: m[0] if m[0] in ('1000', '10000', '100000') else ' '.join(m[0]), t)
+    if lesson.startswith('net'):  # addresses are read digit by digit
+        t = re.sub(r'\b[01]{4,}\b', lambda m: m[0] if m[0] in ('1000', '10000', '100000') else ' '.join(m[0]), t)
     t = re.sub(r'\bport (\d{3,5})\b', lambda m: 'port ' + ' '.join(m[1]), t)
     t = re.sub(r'/(\d\d)\b(?! ?\))', r'slash \1', t) if lesson.startswith('net') else t
     # scripts and bars
@@ -156,4 +169,4 @@ def phonetic(t):
     """Marks fixed pronunciations the way misaki reads them: [word](/phonemes/)."""
     t = re.sub(r"\b(" + '|'.join(sorted(PHON, key=len, reverse=True)) + r")\b", lambda m: f'[{m[1]}](/{PHON[m[1]]}/)', t)
     # the letter a in maths and code is "ay", not the article
-    return re.sub(r'(?<![\w\'])a(?= (?:equals|plus|minus|times|is (?:at most|less|even|greater)|and b\b)|[,.;:]|$)', '[a](/ˈA/)', t)
+    return re.sub(r'(?<![\w\'])a(?= (?:equals|plus|minus|times|is (?:at most|less|even|greater)|and b\b|now (?:stores|refers)|moved to|was declared|copies)|[,.;:]|$)', '[a](/ˈA/)', t)

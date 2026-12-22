@@ -565,6 +565,140 @@ svg .tok rect{filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
 .sim.vid.paused .spin{animation-play-state:paused}
 
 </style>
+<style>
+/* Study tools (tools.js). Same paper-notebook look as app.css. */
+a.iconbtn{text-decoration:none;color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.tcard{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.tcard:hover{transform:translateY(-3px);border-color:var(--ink)}
+.tcard .tic{width:48px;height:48px;border-radius:14px;background:#efe6d4;display:grid;place-items:center}
+.tcard b{display:block;font-family:var(--serif);font-size:19px;line-height:1.3}
+.tcard small{display:block;color:var(--muted);font-size:14.5px;line-height:1.45}
+.tcard em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:6px;color:var(--warn)}
+.toolrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toolrow .btn{padding:7px 14px;font-size:15px;background:var(--panel)}
+.finish .toolrow{justify-content:center}
+
+/* shared parts */
+.pick{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
+.pick .chips{display:flex;flex-wrap:wrap;gap:6px}
+.pick .chips a{border:1.5px solid var(--line2);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
+.pick .chips a:hover{border-color:var(--ink)}
+.pick .chips a.on{background:var(--subj);border-color:var(--subj);color:#fff}
+.retopic{display:none;margin:12px 0 14px}
+.main:has(#tool.run) .pick,.main:has(#tool.run) .mhead .lead{display:none}
+.main:has(#tool.run) .retopic{display:block}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:0 0 14px}
+.nums b{display:block;font-family:var(--serif);font-size:30px;line-height:1.15}
+.nums span{font-size:14px;color:var(--muted)}
+.tick{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.tick input{width:19px;height:19px;margin:4px 0 0;flex:none;accent-color:var(--subj)}
+.tick:has(input:disabled){opacity:.5;cursor:default}
+.opts{border:0;margin:0 0 8px;padding:0}
+.opts legend{font-weight:650;padding:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.acts.between{justify-content:space-between}
+.acts.center{justify-content:center}
+.btn.small{padding:5px 12px;font-size:14px}
+.runbar{display:flex;align-items:center;gap:14px;margin:0 0 14px;font-size:14.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.runbar .bar{flex:1}.runbar .bar i{transition:none}
+.runbar .gr{margin-left:auto}
+.under{font-size:14.5px;margin:12px 0 0}
+.from{color:var(--muted)}
+.from:hover{color:var(--ink)}
+.plain{list-style:none;margin:0;padding:0}
+.plain>li{padding:9px 0;border-top:1px dashed var(--line2)}
+.plain>li:first-child{border-top:0}
+.left{text-align:left;max-width:560px;margin:0 auto}
+.mk{display:inline-block;font:600 13px/1.5 system-ui,sans-serif;background:var(--ink);color:#fff;border-radius:6px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
+
+/* flash cards */
+.bigcard{display:block;width:100%;max-width:620px;margin:0 auto;padding:0;border:0;background:none;perspective:1400px}
+.bigcard .in{display:grid;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.bigcard.flip .in{transform:rotateY(180deg)}
+.bigcard .f,.bigcard .b{grid-area:1/1;min-height:270px;border-radius:20px;padding:26px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere}
+.bigcard .f{background:#fff;border:1.5px solid var(--line2);box-shadow:5px 5px 0 var(--line2)}
+.bigcard .b{background:var(--subj);color:#fff;transform:rotateY(180deg)}
+.bigcard .f .ct,.bigcard.swap .b .ct{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.4vw,36px);line-height:1.25}
+.bigcard .b .ct,.bigcard.swap .f .ct{font-family:inherit;font-weight:500;font-size:clamp(19px,2.6vw,23px);line-height:1.5}
+.bigcard small{color:var(--muted);font-size:14px}
+.bigcard+.under{text-align:center}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:620px;margin:16px auto 0}
+.grades[hidden]{display:none}
+.grades button{border:1.5px solid var(--line2);background:var(--panel);border-radius:14px;padding:10px 8px;min-height:60px}
+.grades button:hover{border-color:var(--ink)}
+.grades b,.grades small{display:block}.grades small{color:var(--muted);font-size:13px}
+.grades [data-g="0"] b{color:var(--bad)}.grades [data-g="1"] b{color:var(--warn)}.grades [data-g="2"] b{color:var(--ok)}
+
+/* match game */
+.mgame{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+.mcol{display:grid;grid-auto-rows:1fr;gap:8px}
+.mt{border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:9px 12px;min-height:62px;text-align:left;font-size:15px;line-height:1.35;overflow-wrap:anywhere;transition:background .2s,border-color .2s,opacity .3s}
+.mt.a{font-family:var(--serif);font-weight:700;font-size:17px}
+.mt:hover:not(:disabled){border-color:var(--ink)}
+.mt.sel{border-color:var(--subj);box-shadow:0 0 0 2px var(--subj)}
+.mt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:.65;cursor:default}
+.mt.no{background:var(--badbg);border-color:var(--bad);animation:shake .4s}
+
+/* test, mistakes */
+.quiz .opt.sel{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink);background:#faf5ea}
+.quiz .opt:disabled{cursor:default;transform:none}
+.qnav{display:flex;flex-wrap:wrap;gap:6px}
+.qnav button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line2);background:var(--panel);font-size:14px;font-weight:600;padding:0}
+.qnav .has{background:#e9dfca}.qnav .cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fix .q{font-family:var(--serif);font-weight:700;font-size:18px;margin:0 0 10px}
+.fix p{margin:8px 0}
+.was{border-radius:12px;padding:8px 14px}.was.no{background:var(--badbg)}.was.ok{background:var(--okbg)}
+
+/* exam writing */
+.eq{font-size:22px;line-height:1.4;margin:8px 0 14px}
+#ans{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:14px 16px;resize:vertical}
+#model{margin-top:24px;scroll-margin-top:80px}
+#model h4{font-size:19px;margin:22px 0 6px}#model .lead{margin:0 0 6px}
+.points2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 18px}
+.points2 .tick{margin:4px 0}
+.paper h4{font-size:19px;margin:22px 0 4px}
+.pq{padding:10px 0;border-top:1px dashed var(--line2)}
+.pq p{margin:0 0 6px}.pq summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14.5px}
+
+/* revision sheet */
+.acts+.rsheet{margin-top:16px}
+.rsheet h2{margin:0 0 6px;font-size:28px;line-height:1.2}
+.rsheet h3{margin:30px 0 4px;font-size:21px;color:var(--subj)}
+.rsheet section{padding:12px 0;border-top:1px dashed var(--line2)}
+.rsheet h4{margin:0 0 4px;font-size:18px}.rsheet h4 a{color:var(--ink);text-decoration:none}.rsheet h4 a:hover{text-decoration:underline}
+.rsheet p{margin:0 0 8px}
+.rsheet dl{margin:0 0 8px}
+.rsheet dl div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;padding:3px 0;font-size:16px}
+.rsheet dt{font-weight:650;overflow-wrap:anywhere}.rsheet dd{margin:0;overflow-wrap:anywhere}
+.rsheet .rem{background:#f5eedf;border-radius:10px;padding:7px 12px}
+.rsheet.cover dd:not(.peek){background:#e9dfca;color:transparent;border-radius:6px;cursor:pointer}
+.rsheet.cover dd:not(.peek) *{visibility:hidden}
+
+/* planner */
+.pdate{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px dashed var(--line2)}
+.pdate label{min-width:0}.pdate b{color:var(--subj)}
+.pdate small{display:block;color:var(--muted);font-size:14.5px}
+.pdate input{font:inherit;color:inherit;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:7px 10px;flex:none}
+.today b{color:var(--subj)}.today ol{list-style:none;margin:6px 0 0;padding:0}.today ol li{padding:3px 0}
+
+@media (max-width:640px){
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .bigcard .f,.bigcard .b{min-height:230px;padding:20px}
+  .mgame{gap:8px}.mt{padding:8px 9px;font-size:14px}.mt.a{font-size:15px}
+  .acts.between .btn{padding:10px 13px}
+  .pdate{flex-direction:column;align-items:flex-start;gap:6px}
+  .rsheet dl div{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .pick,.noprint,.pq details,.main>.mhead,.toast{display:none!important}
+  .card{border:0;box-shadow:none;padding:0}
+  .rsheet section,.pq{break-inside:avoid}
+  .rsheet.cover dd:not(.peek){color:inherit;background:none}.rsheet.cover dd:not(.peek) *{visibility:visible}
+}
+
+</style>
 </head>
 <body>
 <header class="top">
@@ -573,6 +707,7 @@ svg .tok rect{filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
     <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
     <div class="right">
       <div class="prog" id="prog"></div>
+      <a class="iconbtn" id="openTools" href="#tools" aria-label="Study tools"></a>
       <button class="iconbtn" id="openSearch" aria-label="Search topics"></button>
     </div>
   </div>
@@ -1093,8 +1228,13 @@ window.SIMS=S;
 
 </script>
 <script>
+/* Generated by tools/voice/make_voice.py: recorded captions in audio/ and their length in seconds. */
+window.VOICE={"100gf7nxp6s":6.3,"1010v2uotpd":6.6,"1011cuzk1ti":12.8,"1019xmlwg2n":5.7,"102hq7kxqdl":5.3,"103606zq2x6":12.3,"104fzjzwqwy":1.5,"104ityc1gwp":10.7,"1068hmvv47b":7.8,"107lzfwywbj":7.8,"1083qconmv4":4.8,"108jik33ku":11.5,"109abup54lk":9.5,"109shqfz3dj":6.2,"10aad7t5esx":7.1,"10ae0og5w03":8.8,"10argpai6mj":8.9,"10b9kq79253":8.2,"10bgimmjbxq":13.8,"10biefj8vju":8.8,"10c5abcdccs":7.9,"10e448yaxmv":4.3,"10f3wxega7c":10.0,"10fig740reu":5.7,"10fjwt5qq4u":3.7,"10h9e10sdns":13.3,"10hz5qhfbui":11.8,"10kg9ce1929":11.6,"10l8j0chzy8":7.0,"10mnqfk5sam":15.7,"10oz0m2180z":4.1,"10pdxik8o1c":4.6,"10pym1ba7cw":7.1,"10sy0xffr9f":7.3,"10t6fe7y88s":12.0,"10t6mnchcdh":5.9,"10u616or2vi":16.4,"10u6fzq2n79":11.8,"10u6jxgopzf":13.0,"10vt24q248e":9.6,"10yqi8x8vmv":9.7,"10zq1gr0dsq":7.0,"112clvnsblg":10.0,"112gbg3ehq5":15.8,"112gwz01b81":6.9,"112j2lrwe28":7.0,"117kgqtnfs2":7.5,"11a01q27806":6.6,"11ag5ffy28k":2.9,"11dlp4lwyxh":10.8,"11dtlflsu69":8.5,"11e56odz1td":4.5,"11e5ii8wp3n":7.0,"11fbzp6rkhu":3.2,"11fev6ep8n9":9.9,"11g0qeqlue0":6.8,"11h8i91qaw4":13.9,"11lc3ezomc9":8.8,"11n1ga28hdd":14.7,"11nzm03y71z":1.8,"11p2412h0ma":9.7,"11ps4kwqn7b":6.6,"11qok7q7z3u":16.5,"11r5uzr8os2":5.8,"11rldqal45w":9.9,"11s8oe1bibf":8.3,"11srm7s12zg":7.1,"11ts56sf9or":7.2,"11yiwltyxgc":9.3,"11yq1jyo4sp":2.5,"11z9xbc6zn1":3.4,"11zi54b19t9":6.4,"12082lz913v":9.1,"1209116zovq":10.2,"1222pg2r3yt":6.0,"122dffpybh2":5.1,"122maaj1mzn":7.6,"124l1fvfb59":14.5,"1286rjs6xk4":8.2,"12cxm2smg46":12.1,"12dmg1q8hbt":4.2,"12endpbkv0f":12.0,"12f1aix4z3p":8.9,"12gl3b0qboz":7.0,"12m3299g0mp":6.4,"12mov3kyuqj":4.6,"12n3uifh7o5":13.5,"12p4up8xl8r":9.2,"12r1eaku6ga":8.3,"12r3n6y7i4r":2.8,"12shpkgljfz":6.9,"12sv7ux6d64":2.0,"12u15v0kede":11.1,"12uss36d64z":2.1,"12wqedq4hve":11.3,"12xwesltll3":8.5,"130zjgocqfa":6.9,"132bak15pv9":7.2,"132fzv91pmi":2.7,"1354oj3p6dt":8.8,"13575wvcshd":4.8,"1359eoxkxos":4.9,"13615bo179j":5.3,"136q62ywv9l":5.9,"1385vgz8twi":8.5,"13a0p1znfyt":2.4,"13a8ttk8j7x":2.2,"13b2ln529za":11.5,"13g2m5pa0ne":13.7,"13hyedrjod3":5.8,"13iasz5lwnk":8.1,"13mogzqlj7d":1.9,"13npj7tz398":6.3,"13odxmu3k7q":14.7,"13s4ndntxv6":6.4,"13spyehkhir":7.5,"13txsib3vr7":8.3,"13unctsaxh5":7.3,"13ur6w8063l":5.5,"13wzs9857ck":17.2,"143a1x47f88":7.4,"1448us9cypf":8.2,"146ko18honu":4.5,"148mq7nnhzb":7.7,"1494u9fa3j1":3.4,"14a72jo6mhz":7.9,"14cgwnfpk8r":8.0,"14en48uqsb0":13.2,"14etgq9epes":13.5,"14fq8ue658u":8.5,"14hs8kgeeic":6.3,"14ixhkob7pf":15.2,"14jte3auc4s":16.6,"14kb88h4uoa":16.5,"14kg7ju60bh":3.8,"14l2na1gw4c":2.8,"14nsxpn2lff":7.9,"14p10cmh8nt":8.4,"14pgie2rw6s":14.1,"14pvk6of4by":16.6,"14q9yu3122k":6.8,"14r4yk1l21b":9.5,"14sgluqh9bo":3.8,"14tfqylgwa2":14.0,"14usyxqawe":5.3,"14zvfoilhb1":13.0,"150bvp1kmfs":8.5,"151goyqeyoq":2.2,"151kssa9luc":2.3,"151wi4zad6r":11.6,"15400ewoqu7":15.3,"155xmd98lsc":12.6,"1561mrgo9t3":6.0,"1580405mccv":6.1,"15835ho3zot":17.8,"15adm8k197d":15.3,"15beqqhymhy":8.2,"15cvnuvasy7":9.5,"15gj6d6polx":4.8,"15gnarooarz":9.2,"15igoto4o9f":3.6,"15ii9yyazyc":8.6,"15m9s3hx3c7":10.7,"15n848h1v5d":6.7,"15nqpmgjdtb":8.7,"15o61epm93s":5.7,"15pb8ri271":9.3,"15pjyq2bcb4":9.4,"15rmg4sly5":6.3,"15rzxt1zjfc":9.7,"15ucevhz2ix":13.4,"15wrgtwatfm":6.2,"15xaqf9advl":9.4,"15xgcl7wdgn":12.5,"15y5o00ockp":6.5,"1619bvfhx3n":4.9,"163np9tu4tr":10.3,"163p61u5jkf":6.2,"1640rmazca4":12.7,"165xsa5ur5f":8.3,"166dxypps9w":6.0,"166rdnc75bl":17.6,"167xwhkp20x":7.0,"1686d3ty5b4":14.3,"168pljqjw5z":10.8,"1690ox373z4":10.2,"16a6jaejoe3":9.4,"16bnh1699rv":7.7,"16d1n4ko038":9.7,"16d5smamkur":3.5,"16ec1808e7g":12.0,"16fn9cpnnt5":9.2,"16ielh8mk78":6.6,"16maguczuza":8.1,"16myctzkrk8":7.7,"16nlac6il9c":9.0,"16nsxef2vkv":4.5,"16p11uwy6xo":2.6,"16q184aoqtr":2.9,"16se3o3xeg2":9.9,"16sr92aq1d9":5.5,"16thiij3kdo":19.6,"16vwvmoplz9":6.0,"16xlnp4jk4u":15.7,"16xp1id1h26":2.8,"16y3mhyxe5d":16.9,"177hmxv6mcx":11.0,"178m10zbsez":8.7,"179sykudvvi":10.7,"17cl3szun26":9.2,"17cu2orer9o":10.7,"17dl6vvpwoe":8.9,"17g1qjumkpy":7.1,"17lao1wzu73":6.4,"17m7qedskzp":6.4,"17n3br60xlu":6.6,"17nl4ssw7sr":9.0,"17rg2i818dc":6.8,"17uo8m3btaj":9.4,"17ver06j2a0":13.2,"17vfxor4mtn":7.5,"17xohh39qd5":15.5,"17y7m30r0si":10.7,"17ywbz1bl33":7.0,"17z2240lzuz":18.7,"17zwbgjmrph":1.4,"180hhgn3wlb":9.8,"180x14uunk7":8.1,"185a54iyuyv":13.0,"185a89fx7mp":21.8,"186utmht3xt":6.8,"188wza1xwkf":9.0,"18b9y4f9ogd":6.0,"18budolyzeu":9.7,"18d7uvwk59g":9.1,"18f22hh7v3":12.1,"18fm8cq97r4":6.3,"18fnoysgy3r":5.9,"18gk732hfb9":15.4,"18ierybuimk":13.0,"18j2krxfyu":3.4,"18jjkdq6jvp":12.1,"18l2l0xvn2p":7.8,"18l5sd7dgti":7.6,"18l9pv6nuvs":10.3,"18lue737zhj":8.8,"18mcusecbq4":15.2,"18mutrw5q1p":16.3,"18nn364onjy":6.8,"18o201b6sna":2.8,"18o2r9jv4m":6.7,"18o4tahmye2":11.3,"18v768fqlf8":4.4,"18va8ofvix":1.7,"18vukgqdl1j":6.8,"18x4mwx6b05":10.5,"18xg4hwzh9f":12.9,"18y2zn5hedo":15.7,"18yi9he96e1":5.8,"18zk6qkzp36":16.6,"1917z0knvhn":2.2,"191g4vefwpf":9.2,"19a2cdt91gr":21.5,"19a78f9zngw":5.2,"19e773cxo7l":4.7,"19fsequavx0":7.4,"19h8ee6wpz4":9.9,"19i8oyvmyrd":3.7,"19kedexjjh8":12.0,"19l42610194":8.9,"19n2ozhtm41":2.3,"19n3z1m1fkx":10.0,"19n59yj5l98":11.4,"19qk4zu1dph":19.0,"19qp68cxh3r":7.7,"19qu2br58xn":1.8,"19rzguf5biy":9.9,"19s7qt90yc3":7.7,"19sk0bilci1":5.3,"19ui9911scd":7.7,"19usvazran2":7.8,"19vc84st39r":11.0,"19vqzrkxlvl":10.5,"19w56p8xwtn":7.6,"19w6poza9zi":8.9,"1a25rtihnky":18.4,"1a2s0hb3uem":6.3,"1a3byynyw84":10.9,"1a3waavapig":4.2,"1a6qdejnqrs":6.4,"1a8rwiva5zq":4.5,"1aalqwfi0nn":8.0,"1afthwt8riq":5.1,"1aglx731vol":10.8,"1agwovgg0r8":12.8,"1ah6q1dqwke":16.4,"1ajo3chkbf1":2.9,"1ajr3nhpnwz":11.6,"1am4yhstd1n":12.2,"1amh6eyc8jg":11.1,"1aofo45qmbz":5.4,"1aog7tqbucd":8.0,"1aow8l8ft9i":14.7,"1ara0507wdl":7.0,"1at83w92wsn":8.0,"1atjxuhc2vo":8.9,"1avpjbdy6k9":13.1,"1axcu4n2r2r":7.5,"1ayt2kiea34":3.4,"1azed72you0":7.5,"1b02jh5uj3h":14.5,"1b0b7gkb7q3":7.1,"1b0xp8b5l4v":12.3,"1b3wunn95rq":10.8,"1b62mr10xiy":6.3,"1b64exq6hal":12.8,"1b6nude9me3":9.5,"1b9dxpyz5mu":6.2,"1bdr1udkt95":10.0,"1be7e6jy4sg":11.4,"1besr9lxrws":6.5,"1bhom2zjzp4":8.6,"1bjhkybv5cq":9.4,"1bke9p7u6ee":13.8,"1bkyqrimfp1":8.2,"1bmxyb7g2xk":11.6,"1bnmbraezi5":7.7,"1boplee7y5s":8.6,"1bsmrvjig7q":7.2,"1btkhunz85s":10.1,"1bv5kduq1w9":7.5,"1bztt1nn4rq":15.4,"1c0buygo8x":10.5,"1c1o48ex2cj":8.0,"1c2a2vuhgwc":1.6,"1c32wtfnxez":8.3,"1c366jhbjkr":8.7,"1c3dol8j9s3":3.6,"1c40vkizww0":7.1,"1c52ye603ok":5.3,"1c8bhqmzu5x":14.2,"1c945px019g":5.9,"1cakzn4hj9x":2.6,"1caqvfh9f3q":10.2,"1cfd3hlvwv9":10.9,"1cgfx67j93s":6.9,"1chc4srdep2":10.0,"1chkpm856ml":4.4,"1chqaetp8ng":8.0,"1ck3kfjxw0d":10.1,"1ckndg5jy7e":9.3,"1cmq39jmvs5":12.8,"1cmv6rptbnr":15.9,"1ctsvy5hcik":2.7,"1cufxxxayzs":1.8,"1cuycxbuma9":9.7,"1cwcv9jg6lm":9.8,"1czcx7mefpm":8.4,"1d10br9ichi":5.9,"1d1khlvuwou":11.9,"1d3xdkqtwuf":6.4,"1d5l9cqlfd7":7.8,"1d6ux4lpimk":16.8,"1d7fotvsy4e":6.4,"1d8g46mi1mu":9.1,"1d9734f07ym":10.2,"1d9rar0wtn1":11.4,"1da48zatz03":10.4,"1dcmxws9tw4":4.0,"1dfk2c5s3wz":9.6,"1dk3zg5kdfm":5.4,"1dkm6jpw67n":12.8,"1dl36fwu8ov":9.0,"1dmqiypsntt":7.8,"1dn4cdsosuf":7.6,"1dn4xf8o8mc":11.3,"1dn511mb9a7":10.2,"1dpep0r0mmt":2.5,"1dpev3wuoz4":6.2,"1dqjp54msk1":2.9,"1dqkabyazk6":7.3,"1dt82jtd838":11.1,"1dv51yuw2ys":3.6,"1dx9pkzsoix":1.3,"1dyvrq2jzka":17.0,"1e0jlnw228":10.5,"1e20n0wek7m":13.0,"1e3eyr1ebia":8.8,"1e4vgiy9s02":4.7,"1e6u2zucvo0":14.2,"1e8irtyojpd":15.5,"1e97cnvnsfi":8.4,"1ea63go1bhk":13.3,"1eak3ivpn8s":7.4,"1ecg8hc5410":4.0,"1ecn3ea6c49":14.4,"1ectyzo1b7d":8.8,"1edy1ahdfg3":17.2,"1eexddysaas":8.4,"1efen3b4tyy":11.9,"1egudhm2mls":8.4,"1ejdxmcnlw2":7.8,"1eke28cnbp7":2.6,"1ekt9oyw614":5.8,"1enfbbf7qpi":4.9,"1enlw0rie0u":8.9,"1eq11il8nr1":8.2,"1es2ijyp2f4":11.9,"1eu2w5urjmv":16.7,"1eukdcxi63s":12.0,"1ev29nwaimm":10.9,"1eyndowdkn2":2.2,"1eyracoj6w5":9.8,"1f0jhvf6ikj":13.4,"1f1ggz6up89":3.5,"1f3malq5n6x":12.7,"1f404fk5pjp":10.7,"1f5954llki2":12.7,"1f5sz84l4xo":9.9,"1f62fswa4y0":8.8,"1f7adipvhyh":3.3,"1fau0bcshgc":8.5,"1fcmf0ipjiq":6.2,"1fdtvsogp9v":12.2,"1ff3upm79ff":19.2,"1ff85miur2p":2.3,"1ffbmjny443":10.7,"1ffkt4cqls1":3.4,"1fgd3xlvf0k":7.1,"1fhw6lctm2r":3.2,"1fmn2qfkmnr":7.2,"1fmvsdo395b":9.8,"1fne95iee03":9.5,"1fnqy0i0ou1":4.8,"1frp5ff0puz":12.7,"1fuqdx753s6":4.2,"1fuxvmu4134":7.7,"1fwg31p9em1":7.1,"1fxcqmd0xgv":7.7,"1fxuraelljp":8.9,"1g0x5zpp2ku":2.1,"1g3suxzl7r4":14.0,"1g4rbsjjf5h":8.3,"1g6tfh10tw9":8.1,"1g7nd2sdopz":14.3,"1g8icyxy3h":7.8,"1g97rj9l1a1":13.0,"1g9ctwysr2k":10.2,"1g9hyqxt63w":9.9,"1ge9hhg8dy0":6.2,"1geamclqfgn":6.2,"1gecumh16fk":6.8,"1gf1363ojdv":5.6,"1gh6bxz71y0":12.0,"1gimbh3oyf":8.0,"1gj2hmf9h9":7.9,"1gj637oht1c":4.6,"1gkyppa0epl":13.9,"1gl5og4d330":10.3,"1gle4sfi6sn":2.6,"1gn1k2ogsnt":6.2,"1gnk4s7dgcx":7.4,"1gnn1dwd7tp":11.8,"1gnwghksjeh":12.3,"1gr0bhsm13t":13.6,"1grj84h4qgv":1.8,"1gtwaduo64a":4.8,"1gwdao3apdu":6.3,"1gxfr6iw291":10.8,"1gzgl0dww9y":4.1,"1h0fsqt9vo5":6.9,"1h1oq57gzgp":5.7,"1h285tfnlra":14.4,"1h2s6zo05lp":13.7,"1h5hyagxkr2":15.0,"1h7sb4vo6i7":4.7,"1h96fdm0vro":7.8,"1hb3vqzktua":8.5,"1hbedqofl0p":9.0,"1hcoq4xal3a":8.7,"1hcxdtg0145":15.0,"1hdgn6nv8vb":19.4,"1hdo3ygvnck":11.2,"1hdwnzummue":7.1,"1he7d9uzse9":12.5,"1hei6lrly9s":11.3,"1hgu64wqkad":13.2,"1hklzmqkdb6":3.9,"1hkuhx0bqrd":10.0,"1hlvkx1bsxx":12.6,"1hmouu3h31m":7.5,"1hmxwihzttb":9.3,"1howq2jfc43":11.4,"1hpdeterl8h":8.2,"1hpw7fqft78":9.8,"1hq4835vspu":2.7,"1hqjbmukteu":10.0,"1hqkxe9ippf":13.8,"1hqm4ajcwa4":14.5,"1hs5p9kfy0q":8.4,"1huzql4y3ec":6.0,"1hw7o8j6zwm":3.4,"1hwuejwgkl4":6.2,"1hyq73alcwc":7.8,"1i03ffgjft0":7.4,"1i0a3f8t44v":1.0,"1i44iya11w4":9.3,"1i4igwk0c8h":9.4,"1i7maomuxme":10.0,"1ibfu5ztznp":6.2,"1iewfs56zl":8.0,"1if5jsojhkj":6.0,"1igqa6jkkm4":9.0,"1igwurenv1h":13.1,"1ihmg53zmot":9.6,"1ijysk1pe4q":2.8,"1iknvxuw8tb":6.8,"1iky8q0uenc":16.6,"1ilmvx4tbjv":9.1,"1ioeytkcdmw":4.5,"1ip0xcadscu":6.3,"1ipzyota7ei":2.8,"1iq329mvfi5":2.8,"1irl5wbdee9":7.6,"1iupfkxcrdn":8.5,"1ivezadkam5":12.4,"1iyc6ya0tg9":7.9,"1iyybo5q9lb":11.1,"1j1fnbgglb6":12.3,"1j2znwve7tt":10.4,"1j892bgkdx6":4.7,"1j9fswobkqg":12.0,"1jbb6rj17ip":7.3,"1jdplxbm8ip":11.5,"1jdq73inbty":5.9,"1jevv1hnfsx":8.1,"1jfwglsmetn":2.0,"1jfy5ua43ug":7.0,"1jh019zvfk8":6.1,"1jnbmmqw5kk":10.0,"1jnpp0mo4vf":3.9,"1jo2s3d7i8f":9.4,"1jpe0xzjus6":13.8,"1jqojqtwv9w":10.1,"1jqst3zzpfv":4.5,"1jtpr56h73s":12.9,"1jtrzfpddf7":6.0,"1jtx1415dxk":1.6,"1juwpxcigg3":5.8,"1jz16vbskrq":8.4,"1k0f6kn2taw":12.7,"1k3elujeom7":6.6,"1k4u8k8mj3a":8.6,"1k4z5d9jq5d":6.5,"1k5rmlek6mr":7.9,"1k5th82iz3z":8.0,"1k7jkuh19bg":10.2,"1k95m6wb0sa":4.5,"1k9zx7mi8wi":6.9,"1kagcqcyjo":10.8,"1kbt2okrpd8":11.3,"1kc8q7xwxfc":10.7,"1kcb62r8rfo":3.5,"1kcrhqmkmxo":15.7,"1kd87vhxf7k":8.0,"1kfmnyg9xbv":4.2,"1kgmwt66l8y":13.6,"1kha1g8xnhg":8.7,"1khthdb5cx9":4.9,"1kl1vjdwsfy":7.0,"1kn9m3arq8o":9.7,"1ko6jusk5bp":9.1,"1kp984fjjiy":8.5,"1krqe7je8y6":10.1,"1kt8j2ckfii":12.0,"1ktf1sb8h3b":7.2,"1kv0nexoms6":8.5,"1kvx2ygqeo0":5.9,"1kwi4akv449":17.9,"1kwwy7vjwna":8.2,"1kxeeqgp3t5":14.4,"1kxi4f04774":9.5,"1kytqplllct":10.4,"1l0ccr8i4ky":9.3,"1l1zfd51vzj":13.9,"1l2x8b4ikik":11.3,"1l3naho2yry":7.2,"1l3qbazcksz":12.9,"1l4tvsqjod2":9.2,"1l5y11r19wr":3.5,"1l7jpfd8nfz":6.6,"1l7w69g9sft":6.3,"1l86pz7g0mq":7.6,"1la64xxh8jg":8.9,"1lc278egypr":10.2,"1lcishtf2mv":15.4,"1lcl2obwne5":9.0,"1ldab0ldk4i":7.5,"1lfgltm2n1f":16.9,"1lh91afohp":5.0,"1libmlebzl5":6.3,"1lm90n7bfry":6.8,"1lncs492jgp":11.0,"1lntv20pmqn":12.6,"1lpcc5rnva7":8.6,"1lr3kew5eqh":6.2,"1lt0fvf0zut":8.4,"1lu1ltfyk5c":11.4,"1lvtnencsgz":5.9,"1lwfvzuk95n":9.1,"1lz40ttm6y1":6.9,"1m1865fh44j":8.5,"1m1f317rqwl":12.1,"1m41slmwqat":7.6,"1m59ar0trv7":10.1,"1m6af5u00fl":8.5,"1m85x4dyk3g":9.3,"1m89lfvpbfy":8.2,"1mcntryyyra":18.5,"1mdnshvxemc":9.8,"1mdsvbo6s6h":7.7,"1me2fq84cqk":4.7,"1mg77lkogf":5.6,"1mgnecwymy4":14.3,"1mlfvhxyy7k":13.3,"1mme36cxkkt":4.3,"1mp9r55i6ea":10.5,"1mpl6tk31u6":4.0,"1mq9ftn4709":1.5,"1ms2uz8rzs4":9.5,"1muf5z0icdq":10.2,"1muz5akpf7v":8.1,"1mv452lnjaa":6.2,"1mvd5un7vst":13.9,"1mw18upxoo4":9.8,"1mx89qa6odn":8.3,"1myuiemb5pc":6.6,"1mztqsdkmky":11.8,"1n2zmwaldbm":16.6,"1n4tdu1dnbu":2.0,"1n7jrhwlcac":12.0,"1n80ahumdm2":7.7,"1n8849c4rt0":8.0,"1n9uue4hb8j":7.8,"1nc20d3rh5n":7.7,"1nd8ouc3jhg":13.3,"1nepdlmfffc":5.8,"1ng8twbo5dp":7.6,"1nhp9iu3c15":17.2,"1ni1m5swv95":6.8,"1nicjs5c25t":6.2,"1njfys2yz5j":6.8,"1nmbwa0l6ed":5.3,"1nnaz8z2kgm":5.2,"1nnjzyd1m2w":10.1,"1nogtd96zf5":11.8,"1nqmg9mr34":7.2,"1nu86193bxs":4.7,"1nzgwob5txp":13.5,"1o2i4hkmlg":9.2,"1o3audjg0ut":11.7,"1o4iji1jvg5":17.0,"1o6b4kudcgd":12.5,"1o8azkatuqk":14.7,"1o9h6w4tvla":11.4,"1oeut7hfw00":15.9,"1oexabtjkn0":13.3,"1ofeq9arzyo":13.5,"1og1320xre1":7.4,"1oirmbehnsd":2.8,"1ok57z36yc":5.9,"1okdgf70r6b":11.1,"1oo7af4o0uq":11.2,"1oolsv85c9p":5.5,"1oonanjaub5":10.7,"1osf8qus8nm":2.1,"1oy0niru871":10.7,"1p20pafok3f":11.1,"1p3fhnpjey8":2.3,"1p5qme0ihxy":7.2,"1p6ks9pk22h":2.4,"1p7gx2kxf3g":1.7,"1pbhdinwl08":4.3,"1pceo18v8bj":13.7,"1pczyx35dyd":1.7,"1pdcm7s3xw5":5.6,"1pgoznotnjo":10.8,"1pkhcmgr4b7":16.4,"1plmcxei08":6.6,"1pmbjacq5n":6.6,"1pmo0pvtyw4":8.0,"1pmuajw0wp":4.1,"1pne4p61iyb":8.9,"1pp8c0prgv":8.0,"1pr2o5lujtk":12.8,"1ps2rpu9kjl":11.4,"1psn8xmnm2x":9.1,"1ptpbc5o0dj":8.1,"1pv0i51zmrh":15.6,"1pwrw1tg0p2":15.7,"1pxmsxrqlz9":18.6,"1pxvsxdgzev":7.8,"1py154wdpj1":14.5,"1pynvhz70q7":12.0,"1pz9g22vtcp":1.6,"1pz9pdaqy4d":6.6,"1q4hmf5vdjg":9.7,"1q4jfol3ue0":4.7,"1q59z297br7":7.6,"1q5sl5y7cs7":14.6,"1q6zph5wwh0":8.9,"1q7cyoair5q":17.3,"1q8lbjkicnj":8.2,"1q9hpf6g1hz":9.7,"1qar966g8ea":13.1,"1qdgbr9ja3a":7.2,"1qeeye88oc2":4.3,"1qfifqobrgn":6.7,"1qg214laxcg":9.5,"1qguov9vgdf":17.1,"1qhh73dc7b6":6.8,"1qi5jvnsf34":10.1,"1qime7z508p":8.5,"1qkvcmx0yd1":4.2,"1qlp7xzcxpd":12.2,"1qon5xgumd":8.8,"1qqbvlqgv0i":6.6,"1qqedeu0p52":11.2,"1qqg98fgcfb":10.8,"1qrj5xdr88s":9.6,"1qwtg6ty1jj":6.2,"1qxvnjx2z2x":11.3,"1r2gjlw5tv7":7.3,"1r6rm3aq0mo":10.5,"1r7i89zyz7p":13.3,"1r82hv8jmuj":12.5,"1r94snsum6c":11.5,"1r9721m3zhn":10.8,"1ralokhlmse":10.8,"1rb28l53ydr":7.2,"1rbs29438uu":10.4,"1rdrelzyqhg":2.1,"1rdwwtdoljq":8.8,"1rf8jd3nxi8":8.3,"1rg0a5fbwjn":12.6,"1rg709lamlp":14.8,"1rgh403kcyj":8.2,"1rhib321l6m":19.4,"1rikkf7zdlp":6.6,"1riv10nqq14":8.3,"1rjd6y4hsgj":10.7,"1rjoeb97ov":11.5,"1rk14n6xwsa":8.4,"1roz4692c38":10.2,"1rp25qom38x":6.1,"1rpejdmd6lz":10.8,"1rpmmtmtixx":4.9,"1rrubygdb3v":6.9,"1rt93wnfiy9":8.3,"1rtox9cw6d1":13.2,"1rwpsdhkddj":10.7,"1rxmc6g6327":10.7,"1ryj6x7gyid":11.5,"1s0m5u8oo8z":2.0,"1s1z7ax5ivc":5.5,"1s2lbujkzy3":9.9,"1s5t2gfse5h":1.8,"1s61l9utk99":13.9,"1s6ck6sjlh3":10.5,"1s6oihldhsf":2.8,"1s7h93upfzi":9.2,"1s7lf0hpxmf":6.0,"1sb7lvjf7xn":8.2,"1sbm5erbbew":5.8,"1scbyc0k80m":7.4,"1scgafjpf7b":8.2,"1scnt2p25mm":7.3,"1sdnq88lexg":3.3,"1se7eqhi4b5":8.3,"1segefyfw2y":10.8,"1sfberk36yr":8.5,"1si130uqelp":5.4,"1sjjmxkgp9c":10.8,"1skoj91lpdh":3.6,"1sksv5b5hte":5.0,"1sljpisvyhv":9.8,"1sm8uok8298":13.9,"1snlpf6l28v":3.8,"1snqttoem8y":8.2,"1sqblltuuir":16.1,"1swgou6t3e2":6.1,"1sx3i41em9j":2.6,"1sx4zgd7eg2":3.6,"1sxp98crmrq":7.7,"1t0znqwlbek":3.2,"1t10hhnwpz4":12.0,"1t1clincn87":10.2,"1t1mi5i43ss":8.9,"1t22tc3e2mb":7.4,"1t2l1p1ykob":8.0,"1t4nd5e5j36":11.2,"1t5o62ljrr0":7.6,"1t5ugn8e01v":7.4,"1t5zjzshvk8":10.5,"1t86pf9unu2":2.5,"1t89y61gu6b":6.7,"1t9wgrxjceu":3.6,"1tac8kzj2fd":11.2,"1tag91f78g2":16.2,"1tbgkwit5hg":10.3,"1teg8v127ag":8.3,"1tf3m8rmxtw":12.1,"1tidy80244r":8.0,"1tkcuh5o7ht":17.9,"1tl582zfbx7":7.2,"1tmb22tl1pr":10.7,"1tmmltddwyw":7.8,"1tn0871x3hi":9.5,"1tnh4x2op66":12.5,"1tpnvamv077":13.1,"1ttgrzptumn":5.4,"1ttsndel5n4":8.0,"1tugaiqfe5":2.9,"1tw85zc6j9i":8.0,"1txpqvoja08":3.0,"1txt1pamnj9":6.2,"1ty456x1lez":1.6,"1tzgml9jpmx":5.3,"1tzw936z6co":3.6,"1u0l8auqhps":2.2,"1u2kpymorli":8.1,"1u2zwxjqbqd":8.8,"1u3203x6nud":5.4,"1u38cb9n17f":5.4,"1u5mgmmltdw":6.7,"1u5odjuoa4r":7.3,"1u6ixat8ywe":11.8,"1u6likdxp2f":7.9,"1u7bh2cv5ix":13.4,"1u8su7bmsn":5.8,"1u9cfik77x5":7.1,"1u9wq1fr8mj":9.1,"1uaiv4cc3wq":13.7,"1ub8ngtztn0":12.1,"1uceclkjolk":4.5,"1ud0dl489tp":6.0,"1udlrquafl3":9.0,"1uew3r2elro":5.3,"1uhsqxupdc5":4.8,"1ulnbyjdpc0":8.6,"1um9zpzkk5w":4.7,"1unxq3l6e05":5.0,"1up78bruboi":7.2,"1upkgndv3sv":8.2,"1upo0n61qlx":16.8,"1upr7z9djkc":12.9,"1uqyrvf90ye":8.4,"1uubxbp13ns":9.7,"1uusnhpzs0o":13.4,"1uvq505waeo":12.4,"1v47o8gix8t":7.4,"1v52pdjhb7l":7.5,"1v59akxvpl2":9.1,"1v5bu1kpp7h":5.9,"1v7jzk1ywwv":11.5,"1v8zklo6vtb":7.3,"1vahgx1oew8":9.8,"1vdd570zk0b":7.6,"1vdtn42gyqo":9.7,"1vgifqv59xm":4.1,"1vheopxo9q":5.3,"1vlu68qwoe2":13.2,"1vlz26m7r7y":9.6,"1vq3fhxuw5c":7.9,"1vsuuu1r1ac":4.1,"1vtpmsjoa7z":18.6,"1vu4k027vax":11.8,"1vuw53gyizc":8.3,"1vxwfiumqqr":8.1,"1vyp2xxamkw":4.2,"1w0h4eiydj6":12.6,"1w2eebtadba":3.7,"1w3auhuxlil":9.2,"1w53f6ld0y6":8.7,"1w56tq9suqo":11.4,"1w5fxdynvlr":7.6,"1w5k5hzx6bf":10.3,"1w5z5z5yrnl":11.4,"1w66tvk9qj2":16.6,"1w6jkxjaci8":13.0,"1w6kz34ezju":3.9,"1w8jp1yfkan":3.3,"1w9kg4l963f":9.2,"1waddvdah5a":6.5,"1wanad9gs6b":6.2,"1wcfw58zeu4":8.8,"1wcofalyv1f":12.1,"1wf2wxaygnn":13.2,"1wgd667yzv7":13.9,"1whk6d0b939":5.4,"1whk9t4fzjd":3.5,"1wiccb0655":10.3,"1wiwcke94ev":7.1,"1wlo097xkv6":6.3,"1wmug54z8wu":8.9,"1wn83m61yxw":11.2,"1wo8pa5z54h":9.8,"1wrn25hw683":9.5,"1wrpczlf7n2":5.4,"1wsl74frhib":10.9,"1wu8iwbxbn8":5.1,"1wxclzjubcg":7.8,"1wydv1th54":9.8,"1x0rks8uswq":13.2,"1x1jroecdwo":11.0,"1x1oohb9rom":2.7,"1x6i7uz9wgx":13.6,"1x6lixm33bu":11.2,"1x6m8vmxw7y":7.0,"1x74ijyngnb":12.7,"1x78g9je6vf":3.1,"1x78naus07j":13.2,"1xc4zinee60":2.0,"1xetjou96gy":12.5,"1xfj3u2w5cc":5.3,"1xif0s35rqo":7.4,"1xk5qzypa52":1.2,"1xk7kzf5tlb":1.8,"1xmv18b9hjb":10.5,"1xnwuvc74k3":8.1,"1xpygbbvww":5.4,"1xq9hakubu4":7.9,"1xrhdiobi0b":11.7,"1xrt0728xug":10.8,"1xswax0sg72":16.7,"1xtcaiht2nw":3.0,"1xtqmak9vbd":10.1,"1xu4n8te977":12.6,"1xuigsjtcwr":4.1,"1xuwn6fgwhy":8.6,"1xvqwslp0ec":4.0,"1xvz82973d2":8.7,"1xwd2z30obl":6.8,"1xwnny5ilta":5.5,"1xy90zmem9v":4.8,"1xyiux9lb1v":7.7,"1xyp4cat9v2":13.5,"1xz3310xmv6":11.5,"1y14b8e59sf":9.9,"1y2lv80mpcp":4.9,"1y368x527mr":15.3,"1y3mtj0z6xu":1.8,"1y5w8ahu3zn":10.0,"1y68f8a1m1h":4.3,"1y725xjbnja":6.6,"1y7fmdsiwm0":9.7,"1y7v45wokkr":7.2,"1y8qcputi5f":11.4,"1y9d0qtzpi6":13.2,"1yas2qg78lp":11.4,"1ydbxkku3mk":16.6,"1yh7pfdb3nl":7.5,"1yn91z2e65l":12.4,"1yojxacc7y8":15.4,"1yp7qigrj1a":6.8,"1ypcy8d731s":12.6,"1ypgzmzxzsm":8.6,"1yq2ubqjtwz":11.8,"1yqdxnwyaw4":6.7,"1yqq89y4mqa":9.2,"1yr1v8ig4gb":5.1,"1ys9xzh47m3":1.1,"1ytc70gfwt5":6.7,"1ywzcenhsl":7.2,"1yzkppntohf":21.2,"1z0pekutnmi":10.4,"1z1u6p26hbr":8.5,"1z2rqb0wrqc":8.0,"1z5l3epsx1x":21.4,"1z7fldbedvk":10.1,"1z86war9e":7.4,"1z8lska87ir":11.2,"1z9qrquias0":7.0,"1zabuevjshq":12.1,"1zbl4n4z0om":8.3,"1zbr7ks21sq":8.7,"1zdesomjj16":5.7,"1zfuhn8u6dd":11.1,"1zjqa8xnc2":4.0,"1zkntosh9xl":12.3,"1zln00usnaf":8.2,"1zma2adr6f":5.4,"1zmxgpx3n8g":11.2,"1zozjf47dpu":12.1,"1zrivmz24m5":7.3,"1zsg8uli9kz":5.9,"1zvoy64hmgd":8.6,"1zws5mnp452":2.4,"1zx105e2ul9":5.3,"1zxi8onv2md":10.2,"2030cvukx0e":6.2,"203ne0lhnt0":8.6,"204ultcr0pi":8.6,"205s6vnmtoy":11.6,"206k8510yt1":3.4,"207gw2ayfzu":9.0,"209mr5up51n":7.2,"20af0i1ode":3.5,"20aoiox8quj":3.7,"20bve1hrobe":6.2,"20dfbi7izga":6.8,"20e39nsbfcq":10.7,"20g6te0rrhr":6.9,"20kd8eso520":6.0,"20lx4nf5j0r":10.8,"20m8zbxkea3":8.6,"20nrxj8twrp":11.2,"20oa2o91q8r":6.1,"20poybedl7f":11.0,"20qj16uyqe6":9.1,"20qmorziphx":2.3,"20qr0ugohsc":8.3,"20qswg1bcws":12.3,"20r195awt3g":12.1,"20r5wsgoss7":3.7,"20sbt40th3k":10.5,"20vkd5c831x":10.7,"20vm9j6ngzw":14.8,"20y08d33g8l":4.8,"20ytvg97oaq":11.9,"211946wr5qt":10.7,"2148av7gcz9":10.5,"215v3lgi2o1":9.9,"216h8p2i5x6":8.2,"217qk74xmxl":7.8,"219msxuwgal":17.3,"219ueeg695t":5.5,"219yre8yj2":4.5,"21b9u69q1kx":3.7,"21dgu2h2tub":8.1,"21ene2vlf0u":5.9,"21g2k1yt0u2":9.9,"21gf53e1ar4":2.8,"21h54itovm2":15.3,"21i26rshh68":9.3,"21ig7xyao80":13.0,"21n5tijfkuv":5.3,"21nkr2ukag2":8.3,"21smb68c3fj":8.7,"21uh9cze2pm":6.5,"21v8yat2rgt":14.8,"21vdcxvq35a":5.3,"21w8lbioh36":1.3,"21x907qh7o6":7.5,"21xb5n12cvj":12.6,"21xu86zd06m":12.8,"2201up75w0q":1.9,"2209inezrwg":8.3,"221vq59ki3f":7.6,"224nht1sff3":5.8,"2260lb5orb":8.9,"226gc3pandy":3.8,"226gyy3zlwu":7.8,"226pzy4pdq8":7.5,"2294ww3n68v":6.7,"22a8th38z7a":7.8,"22bis642irh":9.0,"22bxpyxtjhi":6.4,"22d7faw6hrb":15.0,"22ig392lmmk":7.4,"22isfyirv1d":11.4,"22lppr0j2k3":9.2,"22lyti2xy33":10.1,"22mdakx5gm5":11.3,"22nmavelq5g":5.0,"22nqo2jnb2k":9.5,"22u9qviqldv":8.8,"22v0p7uixuz":2.7,"22yn8sab4z8":10.3,"2308xibs18s":2.7,"232p92i6wk2":7.3,"233kfv708jj":13.5,"2348kqexci":7.3,"234fzoqcp81":12.3,"235druxva2q":10.2,"237bttserzm":8.4,"238f44ubauu":1.3,"239oc8bp9ru":11.7,"239wydgkext":17.3,"23a0o6tcdcd":4.8,"23bdw2q2c7":7.2,"23brulmqah4":7.8,"23c50d1d59i":2.2,"23cqt8m8inw":6.4,"23eh4d98hnx":4.2,"23gtotzgvhg":12.2,"23lazbps5ym":7.7,"23mzll0p88n":1.2,"23n3ssol5n0":8.8,"23q25seena":4.6,"23qq3oi9jl7":9.1,"23qqljmo864":10.5,"23sekcuh8ib":12.6,"23sgxe0mija":12.2,"23u1doo6aj8":6.8,"23vbvvc2u4u":8.1,"23xaeyc377g":7.2,"240c9tmjd17":4.2,"240d1zh28pp":16.1,"2430xm43md1":9.6,"243j4wxm662":4.4,"244nyzmbl4j":8.1,"2459ltkdzz9":7.8,"247ngs790ap":12.4,"249io3ee041":7.9,"24aldzbcu8v":6.6,"24c28kicn0t":10.3,"24chdy29jij":8.4,"24er7o2ttnk":10.9,"24fo01345ti":1.7,"24gidamrwn1":9.8,"24h58bedrw8":7.2,"24h5cwx8u10":5.4,"24hsuo52tht":8.8,"24ioci7whiw":14.3,"24jy9cf5c5c":6.1,"24jymn40ozl":7.0,"24mkwh6wvxv":1.4,"24o0h6pd254":10.5,"24oskunv7qs":12.3,"24oy3u6o4zs":9.9,"24rq20ftik7":4.3,"24t0f5e5gb9":6.4,"24t6ms0pnz0":7.2,"24thntou3ns":5.3,"24tqdy2tzdr":5.6,"24w13j8bmzt":13.2,"24w7kzbsodb":15.9,"24wj9v9cnho":7.7,"24x82afp0hz":6.1,"24y9mlelvah":6.6,"250257owd6l":8.6,"250b2r0x1yl":12.5,"250rny7ihpw":7.6,"252a4iu7ka7":9.6,"2543k7tjg0l":5.6,"25463wsj9vu":10.9,"254yh988qfo":8.2,"2598rmqse16":12.8,"2599nrfx2qv":12.9,"25aquq339yx":9.7,"25ei9eris9i":8.4,"25ffsbuk1b1":12.1,"25iu58n51sg":9.8,"25j9mftwx3f":3.3,"25kh6a8yuj2":14.4,"25mc9e49tym":9.1,"25n81apt82c":7.5,"25nvpmx86u5":10.4,"25nz0hahixp":9.7,"25o88on7r83":10.6,"25q0ihe3a2r":11.2,"25rauzsewj0":9.7,"25tgeegwnjj":14.3,"25u3dtijlbk":5.6,"25u47sslsz7":9.2,"25ueb83uul0":5.2,"25uyc61uofn":6.8,"25y6jfzdvo3":20.6,"261bc209i4v":11.1,"2631qjtat1t":8.3,"264uwylzkna":2.4,"265ypq2l5p4":7.9,"267fq4niw4o":7.8,"268jc85e3sr":7.5,"2693mh4h7m2":11.0,"269rd2smn6a":7.9,"26agcihy3yt":6.7,"26blakqye0i":9.1,"26ccoet15qz":5.3,"26cujwhlold":12.5,"26eu8qjcd2o":9.7,"26ewz1ir7al":17.4,"26jf4s0cfwk":15.9,"26lkdgd8wos":16.4,"26lpez35m2h":12.6,"26p48jzkslt":12.9,"26qlewzaf6s":9.7,"26qm4wavzmb":10.8,"26tic1aguz3":2.8,"26v1max72dr":11.7,"26wp5hty3tm":8.8,"2730x6iiv1v":5.3,"27369haraeb":7.3,"274t8ndhrpa":5.0,"274vwwxc38h":3.9,"276bix7293b":5.8,"277ycvh2emv":7.9,"279mnpqqhwv":9.7,"279vkxvfmao":14.3,"279z9hugl9":5.2,"27aa65gvq0o":16.2,"27cf84z5hyw":5.7,"27cyo4ahkc7":5.2,"27eoubwuk8p":7.6,"27hhd2opb7o":2.5,"27iw0ll6wl":8.6,"27kelmv5b21":7.2,"27p3ermc9jb":7.8,"27psqp7dzpa":10.5,"27qq01l2z1q":10.4,"27rdxne1itj":7.5,"27sr5pvbm4":5.5,"27tio1pyn12":8.1,"27tu0qcoka6":13.4,"27veq4aesxh":15.3,"27vr2wa1ih8":11.6,"27who04yfzt":6.2,"280p7qlqk82":15.6,"282occkrqhr":7.8,"286o31iximy":11.7,"28etbo6hels":5.9,"28fo0krzgab":8.3,"28g4hvaoo9o":16.4,"28gyvjp0sk9":8.6,"28k68kf5ryy":5.5,"28klzcva6cb":6.3,"28nokscs2hy":6.9,"28orh5388q0":3.8,"28qa7ddvufo":9.3,"28udlhseaj7":2.5,"28ugagcdk7g":12.0,"28vsohm5sqa":17.4,"28xp9c62nut":6.5,"28xqvm3k56f":6.0,"28yih3ja435":15.2,"28ywrbo7vou":5.6,"28z9fku448a":5.0,"28znshc2imp":7.4,"293x4sb758m":3.2,"294adz7dphy":3.0,"29818aqa82q":2.3,"29bbr520s0o":9.6,"29bl65cck1l":17.6,"29da13m7yyw":8.9,"29dizn9eplp":8.7,"29ex889y8p6":5.7,"29gwmfl5on0":4.2,"29hfarlmus7":8.3,"29hk5468px1":7.9,"29hup8ca7ll":16.2,"29jpm2xgeal":4.2,"29kbznzc7ox":10.4,"29m931t39k8":5.7,"29mswaxkskn":10.0,"29nybvu9rex":9.2,"29oiqyto5e":8.1,"29pdb5xe094":3.5,"29q3hqiolzv":12.0,"29qmers8lao":8.2,"29qn9hlmebp":11.4,"29qpmpbvv6w":13.2,"29vu58fq9y7":7.9,"29xrd5junft":13.6,"29ytdybhdjq":1.3,"29ze8cssej3":6.5,"29zgvr8oeil":10.1,"2a06s7q9umi":11.8,"2a1jlfxigxa":14.5,"2a3d3t7k6or":6.6,"2a3psnxey71":10.5,"2a3pyrkh1fp":3.8,"2ab4r20swcm":10.4,"2acmcyh8tld":7.4,"2adewgoc7cj":4.8,"2adki546ck9":10.3,"2adkvhepm4f":9.9,"2agebk8foro":9.0,"2aghivhrr6x":6.9,"2ahqmkprxq9":8.1,"2aht07l7ld3":7.4,"2ake4huswae":12.5,"2all7iclj8v":5.5,"2amolc4qbfn":10.7,"2ap4udu2gl3":8.1,"2apppgvqx2z":9.4,"2aqrdt1qyh4":8.4,"2asmxpdjo9q":4.3,"2ax88hm4phh":1.9,"2axwpqykrd2":8.4,"2ayijcvpjqu":4.7,"2az8hxe9mk4":7.8,"2b0qqj9bmes":8.9,"2b1jd5un19v":7.5,"2b2zxl34sns":7.3,"2b3taifl22n":16.9,"2b4sr5gibik":9.0,"2b4ua2t6va9":1.5,"2b6dbluyvni":8.0,"2ba4kat6btu":8.7,"2banzj1avyx":4.5,"2bg21ylm9a9":9.6,"2bgoc3yvoeb":8.3,"2bgs17pz53r":3.6,"2bjlxv6mawn":8.0,"2bjnwz28sba":4.7,"2bjzlnzmhk9":9.6,"2bkvqaey084":9.7,"2bl3tp1y24s":9.1,"2blii4ijznc":13.0,"2bmosiag0ao":5.0,"2bn2jgdgfxg":11.3,"2bocmkwg80j":9.3,"2boire0o6ge":13.6,"2bsk6e0745l":3.4,"2bt6w58zhro":13.5,"2btb91xnojc":7.3,"2bv536at9dw":13.3,"2bwpdw2t9zd":10.4,"2bzvrct5fsm":2.6,"2c0wl8owcb9":2.2,"2c6gjvmb3yc":3.0,"2c8vg04cqnd":6.3,"2c9epdd43ig":14.9,"2ccz3wfkc0a":7.8,"2cd10lczusl":4.2,"2cd2tlv1ert":3.4,"2cd8ccj3mly":5.2,"2cfsm4nux6":4.5,"2chnyu5sezr":8.7,"2cjtf80wcix":10.0,"2cmb19uygxo":2.8,"2cnujbrf63m":6.5,"2cok72ws8gb":5.5,"2cqyr1525hg":16.4,"2csrs5h8p0j":4.0,"2ctgb6oc54p":2.4,"2ctkervrk6m":10.3,"2cub8nivvrd":6.7,"2cwhfjbdgys":9.0,"2cxcjfy6osk":9.7,"2cxhiev26fe":10.7,"2cy4z4xr8xd":11.9,"2d07vgmxvpj":7.3,"2d0b5u3gg9t":4.1,"2d28db5nnq3":13.9,"2d5tzio2zc9":1.9,"2d64uw4azrb":7.2,"2d6k4c8fiup":17.2,"2d7hifhps8p":9.5,"2d82ajqw8sj":13.5,"2d8mcc534ra":13.5,"2d96bjv8pkw":8.0,"2d9843cytt6":13.8,"2dbd8d3fxj0":6.6,"2dc2ds7xuw":9.2,"2df11sdlrp7":7.3,"2dfdsm5ohfu":4.6,"2dg7evm5dqd":9.5,"2di98dw5y0v":2.1,"2djts8lz6rb":15.0,"2dl7hy7bnh7":2.2,"2dlb7kh86e4":12.8,"2dltxl9cdaa":13.6,"2dn4udfmbwm":11.2,"2dpkjkkizqo":9.1,"2dpz217oe3t":3.8,"2dq85frirjp":4.3,"2dqn81ajmme":5.2,"2drndyw0sm2":11.6,"2dsv49822tf":15.7,"2dv230ymcaa":13.9,"2dw30gk760k":10.7,"2dxm4dzy4rq":9.4,"2e09bfv1a74":8.8,"2e1qooyqpz2":6.6,"2e4l5w9as25":3.9,"2e4tjqhqlwc":7.2,"2e50pntdbkp":12.8,"2e5b0j6iceq":8.0,"2e5qwm47pga":5.4,"2e8nf8zld82":3.5,"2e9nm93zs2s":1.8,"2e9sp233ezh":11.6,"2ebaun3by0m":7.8,"2ecj7o1vsto":11.6,"2ecs9hnf1ci":12.6,"2edm1hna3d3":2.2,"2eeynz30kl6":9.1,"2efcf9pl1kj":3.4,"2eh3p8c4c5f":1.5,"2enh7fsndqt":14.7,"2entplc8hz3":5.5,"2eolv7g1ruw":23.7,"2ep2lzo1ok0":16.9,"2epnl4hr039":9.8,"2erhk4qnh3o":6.3,"2eryp6pryh3":17.3,"2et2hxwztko":8.7,"2et7dv3yikc":8.5,"2eurfw4ncm7":9.5,"2evk6fxfoar":6.1,"2evl9xzb5at":11.4,"2ew14jho69m":5.2,"2ew3l86h0n":12.0,"2ew9otweq6q":12.3,"2ex0ng7tccy":12.8,"2f4en116ufh":11.5,"2f65n1doqrt":6.2,"2f67npjz1c8":8.0,"2f7lzkubqg0":9.0,"2f8eem0c2l1":9.6,"2f8v0j2tdk8":13.9,"2fc9dntcfvl":7.7,"2fc9hoqjjyy":2.0,"2fcfkkvuo67":7.9,"2fcvr9l5as6":3.5,"2fdgh6p5tux":10.0,"2ffxyd1t3zb":12.2,"2ffygy4r4h2":16.6,"2fhkm4o09pe":8.0,"2fhx0ejw0r8":8.7,"2finl4dsyma":9.9,"2fkcxu3h6u7":6.5,"2fm6d10x8wr":13.7,"2fn7gg9qej5":7.3,"2fnx23np4ad":11.8,"2fopbb9xl91":4.3,"2fpbc5c076l":2.1,"2fpp0njodgo":9.0,"2fqabv2rq0q":14.4,"2fqrg3a5awl":5.6,"2fqwr3jrlcn":8.8,"2fqzg7fmby":9.0,"2fzehfq52kn":24.2,"2fzqd9v1iu5":7.2,"2g00vr3bnnn":4.1,"2g1fxra44ve":7.6,"2g2syc9mhbx":10.7,"2g3ja0oe1gb":7.9,"2g5hyotp3dg":12.0,"2gackvni9ss":9.5,"2gblq23dd9u":10.8,"2gdhf0bxyms":9.7,"2gf524lt7hq":11.9,"2gg9qzibaoe":9.0,"2giode0prri":7.3,"2giytd2z1aw":3.4,"2gmvchf1rzw":1.8,"2gnuanljw7k":8.4,"2mgsg4mtsg":9.0,"2p2yh2jqhv":18.4,"2ptqcuwx2o":12.6,"2tfu4ajrxj":8.4,"2ux12ghduw":8.4,"2vws0uggai":9.2,"2wfd35s9ry":8.0,"2ygtpxovp1":12.6,"31oea2syb0":17.1,"31rnic9i8f":6.8,"35q32djon2":3.5,"36a6u0eip1":3.6,"36al1d1fl8":5.4,"36cybqljir":8.6,"38p6p69qy8":8.5,"39o6v351o6":6.6,"3agxt04lre":7.4,"3hl77g4495":8.5,"3i1n6fht1r":7.8,"3ma0xyje17":11.2,"3ngwqndmp2":2.0,"3qchdoc31":9.7,"3rsi42cx5q":3.3,"3tivyha5h0":10.0,"3wtvrzqcq6":13.3,"3xyf8crer1":6.1,"40zpswiuij":10.4,"41few9gbpv":16.7,"43azt79fup":1.2,"43g2b7vcnd":6.4,"44zvfb7p3a":5.9,"460helqfuf":11.0,"47j3adyd6s":6.2,"487gjsph1s":12.1,"49z9m7t9l4":8.0,"4a6h9rnfn5":16.7,"4cfc9o1w0g":13.8,"4d7tx0t9os":8.4,"4e3qtq6iks":11.4,"4fm3ahf2yz":5.6,"4ieaansj7k":5.4,"4nnz8p9u3x":12.0,"4poae0sav":5.9,"4qh0ejkw3l":10.0,"4rrdndop2q":10.7,"4s2428d5sl":11.8,"4so3fvpiuz":5.2,"4sqds2i8oh":3.2,"4suhryyzl1":8.6,"4toy9t2tzp":4.2,"4uqath0zcf":13.1,"4w3fu9e5s":10.8,"4xb89ccepb":11.7,"4yszzjub03":7.2,"4ztckqp3ji":6.3,"502mpkpkzx":8.5,"50ivahoaff":16.1,"51vapzxtfa":8.7,"520179f2q":1.3,"555n4v3bga":6.9,"56sfoch5r8":7.1,"57rzb86i7u":8.5,"590o67y22t":9.8,"59rt1nx2k1":7.7,"5byi3ll2uz":8.0,"5ct1p7x8oe":6.9,"5eri88ldd8":10.6,"5gn1vf0fha":5.9,"5l1hqzwt4r":3.7,"5lhzno4f4y":7.3,"5lvakpwi5c":6.9,"5maqx9zoar":5.2,"5pinrvjm8t":5.9,"5pld7kuo1x":10.4,"5q19b0lhuo":11.4,"5runi67oxx":10.0,"5s08od7i3h":8.5,"5s7siul6zg":18.0,"5uppxujier":10.6,"5xl3smzvn":7.5,"5xru4d4dv1":10.9,"5y214kzaxs":12.9,"5z0dedeqis":6.0,"658e2y12tu":9.0,"69w7o901v1":7.1,"69xrtpg5l4":11.9,"6ao3surwxk":2.1,"6c3fw9vlbv":8.2,"6dz4f9zncq":6.0,"6eqprcc0vb":6.7,"6gs7rl5wj3":7.4,"6i14ngsp1f":3.0,"6i40x662c6":13.5,"6i61jpf4bp":8.7,"6k1miwo1o9":3.1,"6ny9lxlis1":9.3,"6o5hpoizg9":5.9,"6ojvxse9l2":9.0,"6ovoktsk5o":8.8,"6p5v9xp110":15.0,"6peouglws6":10.1,"6pzbiselqw":13.3,"6q79t3dlc0":5.3,"6r9oxsb66j":8.3,"6wegmqh9nj":9.7,"6wvgguby48":5.4,"6x81t642x9":10.9,"6xi1tbyknh":5.6,"6zf12aeq15":11.5,"70fez1bq46":5.5,"742dbfzrgi":12.9,"74ql9gjs5g":10.9,"753uk433rg":6.3,"76y75fr95h":7.6,"77w8gb7z7t":11.5,"7ak36q4kwj":15.7,"7cdmma8lpu":8.6,"7dna85dtyd":3.7,"7ecxyioevn":9.9,"7gk6cf1v3a":9.5,"7gmeezgyn":8.8,"7ie4raqjs0":12.1,"7kml9ge98z":5.4,"7m9jku9key":7.9,"7nlknodvn9":5.8,"7ogl81flzb":12.8,"7ohnpt4xd0":1.3,"7pinfinbhy":6.9,"7rchv6jlvy":12.1,"7sazwbp5q8":8.6,"7trz3eitze":9.3,"7ufcx6m6dw":8.8,"7v6l99jmh6":8.8,"7z1k7qj2fn":3.4,"803cy4ql2j":7.6,"81fbuvutom":9.0,"81qlwizm86":10.5,"83drxw50um":21.6,"87yxsugva0":11.7,"8cj5ba00vj":9.9,"8e32q26jky":2.7,"8frx3owkzp":12.5,"8h4oz35apv":12.8,"8h6pe6fu9l":10.3,"8imduk4n57":5.5,"8jgv48hayv":6.7,"8kqm1qepym":9.8,"8m6bt2pse5":7.7,"8mvblrud85":12.4,"8oq284t90":4.8,"8pntw0cqgs":6.3,"8pqytlt1ok":9.6,"8q1nbb1l33":3.4,"8s9lozmtmw":8.3,"8se9sxnk4r":4.2,"8szil3aa0r":11.4,"8u9guwfekq":13.5,"8u9l8561hg":10.2,"8vgmgr0fq":5.9,"8wqve2yr8t":8.4,"8ww1gqo0f8":14.1,"8zhj7xiaot":7.8,"8zum1q3keo":7.7,"8zwqtvrpx2":11.4,"904d8sz2as":2.0,"92efphw4p":2.0,"93kjm0hvry":7.3,"93xw3uyr5o":12.7,"95zz6g2mll":15.9,"963t6o5kq7":13.5,"967jf4eiye":2.4,"968vfxzy7p":11.2,"96r2ja5zy0":16.7,"98jdjvcm64":14.7,"992djeowqb":8.6,"9fb7c04lii":10.8,"9ftk5d5fx5":7.1,"9g3za6am0v":12.3,"9h1pcqe04c":3.3,"9h7qvtqk0a":4.0,"9i4njsc0nx":7.8,"9ify2eyu0f":9.3,"9ixwqyy273":1.4,"9iyfmc2tfv":15.0,"9jllso15kd":6.2,"9jx3c7aqe3":3.1,"9l4heits8z":3.2,"9ma6x8ev9":17.7,"9pdv5o7ct7":12.4,"9rqcz6mk4z":8.0,"9si7avnaeu":6.2,"9sk9zpa7on":10.2,"9vjjyw7pwo":8.3,"9w0vg6d8jq":5.6,"9wurxi9ffy":9.2,"9wy2w4psnn":13.2,"9zc5mux2yp":8.2,"9zgm615ppq":6.3,"a16guokl92":3.7,"a1anf0pft0":11.2,"a2c2o4t5id":2.7,"a34iy91fw6":2.8,"a55pvhj2d":8.9,"a698yxq449":8.8,"a6aqoufqsp":6.7,"a7dbecluhx":8.1,"a7fp7jfk0q":6.3,"a8vaz22hfe":6.3,"aalfxyyjgd":8.4,"advgayfcmb":13.9,"aeh7vvyxqc":12.5,"af04uf085":13.2,"ahxup3su2w":5.7,"ai2u4uxgix":12.3,"aljsp75fof":6.9,"amq5zxtpy7":18.3,"apph4e8m5u":18.5,"atqq0m5xdh":6.9,"avux8wgnf0":5.2,"avwa4gkf7m":9.6,"ax7z9bxm4m":5.6,"axbaa298kd":5.1,"axsoz7ql2a":11.1,"ayx3ohea3f":11.5,"b05krhhuq":3.6,"b3buxds14z":16.3,"b484thnd9p":8.4,"b4k4tkuthg":7.8,"b6t72pqonn":16.2,"b7jw8rlz3s":11.3,"bbh29sjb4u":7.1,"bhbrthtbsg":16.2,"bko8t9x4sn":8.8,"blmzw8ghou":5.9,"bmre879hkg":7.9,"bp690ed9dh":7.3,"buz1eva4yw":7.3,"bwrvkficyn":5.4,"by0x546gh9":12.6,"by6nvcxh6u":6.3,"c1kgzfy3b4":13.1,"c32yatreg6":6.7,"c80fgaxn41":8.3,"caylyvebfe":1.4,"cc9c4mxtt0":10.0,"ce1upci6vv":15.7,"chf63esxz8":3.8,"ci4hsrl9th":6.6,"ckvj5im14c":8.1,"ckzw5670qo":4.6,"cl317mb1sn":2.7,"cm3to2g1k1":3.9,"cocd6k36yr":8.1,"cpgwxfy722":11.2,"cq6g1tsbvi":14.7,"cqu435qoup":11.4,"cv41thysa5":11.9,"cwpdbcnp0r":12.5,"cymkwhz1um":7.3,"cysq1pyi1p":15.6,"cz517vkszi":4.8,"d1g2xf7h4p":4.6,"d4j60nx2io":3.5,"d5eq63iev3":0.8,"d5ih67yk9y":3.9,"dd00rxoa70":16.5,"ddaka7uczg":6.8,"ddfboilxr8":1.2,"de0ng2kyud":10.8,"dfg1idhcik":4.1,"dfxiugrajv":10.4,"dg5gsj2vic":13.6,"dg5mkmrc05":10.7,"dgiwj00z0y":10.1,"di79lr26rv":2.0,"diervvusb3":9.0,"diy4r0k8gx":13.7,"dkzic731s1":8.1,"dmtag087ky":8.8,"dob3tev7m6":10.9,"dplr4mhnul":9.0,"dqijab436h":14.4,"dr9xx0u07n":8.3,"dt96anrqgi":5.1,"dtaspkvdhs":12.8,"du3y6f6i3i":11.3,"dx1ut0rgvs":6.5,"dys3xv1duv":10.3,"dzxv9ussd":1.5,"e0qazslh94":6.7,"e4lpco7uvc":7.8,"e4z3xs42yc":12.5,"e57jdm5buq":1.7,"e5iwthqtuf":16.7,"e7cwajo172":3.5,"e7r6evmq5o":6.7,"ee2zwimdrf":7.3,"eettshnt3u":11.3,"efrou241zo":14.9,"efuej5gril":10.1,"efw1l6c6sr":11.5,"ejg2ezbkz0":9.6,"ejpieprmlp":8.0,"ek361k3cct":14.8,"ema8dp6rwg":3.3,"ereg60pkz8":15.7,"esku5j7avg":7.8,"esmlk760se":7.5,"esx5u01n26":2.6,"evjuuka7n8":4.2,"ezvdea58af":14.1,"f0u5d792oq":10.4,"f4dd2qbb3u":10.7,"f4h2eb9cfk":8.7,"f5imhr28rt":10.3,"f5jjf0mrfm":2.8,"f687iat184":5.8,"f8tuisfwk6":13.6,"fc5pyh4v89":10.2,"fcq9aq87ev":9.7,"fexbslbl2k":18.3,"ff97s9c4go":5.9,"fguuggal7a":7.6,"fjeeojxysn":12.3,"fnlnw1upe7":4.7,"fo26xa8on8":9.6,"frb4il62un":2.8,"fskivlnw7o":4.8,"fua87ff7w6":8.4,"fubr2iyd9o":12.5,"fz1gazajoe":8.1,"fzmnk3vwyi":4.3,"g08cljvksx":6.0,"g1clat7ghj":11.4,"g251xts06m":13.6,"g28pihjrhy":12.8,"g2f1vaul4i":15.7,"g3d6v89mhf":5.5,"g4safolsj7":4.9,"g6ql1sz7b8":9.7,"g9ovbefl27":18.8,"ga3adozr51":5.9,"gcjfhyn732":1.0,"gcjuxyi8qd":4.8,"gckrpufh2p":9.7,"gd580i1tbm":3.7,"gdue7z3q4i":3.6,"ghf46zsjjh":8.5,"gjxfr9utci":8.2,"gk7pdkukkw":9.4,"gk9ezsqfaw":6.4,"gls4f265vx":1.7,"go1u0sb2xz":12.6,"gpw2570th0":3.2,"gqymm9sf9f":12.6,"gw8yr7oxj4":8.6,"gwfc3ripsi":13.1,"gx6j5409io":22.0,"gxqj898ift":8.9,"gysqmfsbg8":10.2,"gzdsc130z0":2.5,"h0nb1elapw":14.9,"h55hpnxwiz":12.3,"h68nchjsa5":13.5,"h7kcbxn6g":6.5,"h9q9s7ysv5":2.1,"haa8zlr4r5":8.2,"halv362p64":9.6,"haon8gfubb":4.6,"hckv1x2k79":9.3,"hdu0ru1a1n":3.0,"he65a2gwr8":7.3,"her1shbf49":6.9,"hf5s98wrm4":9.0,"hiyeog5hdn":12.1,"hlc25b981m":7.6,"hmilotj7wv":10.2,"hpfa51emun":12.6,"hvgx1puy7q":10.9,"hvmhlfkp5v":11.9,"hwgf1ltuf1":3.0,"hy3r4sa5qm":9.2,"hymeh25wb5":6.8,"hzo21teu26":5.1,"i4esbnkqaf":8.9,"i5xwpldm0d":10.2,"i7yg81mh14":1.9,"i8lvfvr60v":11.0,"i9rpn69c3a":20.2,"ibu8c5fkta":6.5,"idy3npmeat":4.1,"ifdtk6upe3":6.1,"ifyoo5bcbq":5.6,"ifzp19gstf":16.6,"ihb0hae8i2":17.3,"ikrt4p04vp":9.2,"ilfcjw3kgg":9.8,"ilp3fd36cs":13.9,"im4xgp85hg":7.9,"imuz9xy33f":7.7,"imyi1r8ytm":7.4,"io2b4ek18b":7.0,"iouh10vkhj":5.5,"ip0fktjerb":9.4,"is227sfpn9":6.5,"iswv449zpf":4.1,"iwkg2fhxvs":7.8,"iy15p84bzw":10.2,"iy1wl3jz08":10.0,"j2nsc0uu5d":3.4,"j4wx76qeqk":10.9,"j5yc0ep7b5":7.4,"jacphyxvxu":12.0,"jb8230etvw":7.0,"jgdt94us4c":8.3,"jgxk8rwzzr":6.5,"jhmnbpv3hc":9.3,"ji9w5egngx":8.1,"jid9zhjbv6":8.2,"jjf2y60ul":6.2,"jjnbome8cd":9.6,"jl9ijk2d7g":5.5,"jlgvpeoyy5":8.5,"jmly5t84m1":7.1,"jp4dubryd3":6.8,"js3tw8zjnf":13.6,"ju4wts56xe":8.7,"jv2d6yql1u":11.0,"jy6vogfpag":12.6,"jyz3v3ct5g":7.2,"k0pfbox8ke":15.3,"k267w43aty":6.7,"k3f5jb3cg0":10.5,"k49z4zedek":6.0,"k4qtx2s04s":4.2,"k4r1fmz67g":13.3,"k4xbq45a4i":10.5,"k6qi56zcbj":7.5,"k7btmskrru":5.5,"k7doa5rzxf":11.5,"k7w8n62hvl":8.8,"k8b04000q4":6.4,"k8yiw7tpn2":6.5,"k9vpwmc2q0":1.5,"k9xjsr982o":9.4,"ka2c1lha1r":17.9,"kaucreyt9y":5.0,"kckxgq6izj":8.3,"kevccuh6u7":13.2,"kfs7l1uu8n":10.2,"kfzhxl11t8":16.9,"kglpdo04c1":7.6,"kiv05dvtb8":7.9,"kjg095f2lf":19.5,"kjkfk4skf2":1.6,"kjripsblhh":2.0,"kkqecaczxq":1.5,"knsglem5ii":6.9,"kosdxtya2o":10.5,"kpa7hbmb2x":4.0,"kqducvp809":8.6,"kqy9c61f6r":7.8,"krh1ikhtcy":9.4,"kryus3h4w5":7.9,"kw0ddoyuga":4.2,"kw4xc3w51":9.2,"kwj8mq2n3m":12.7,"kzaenw3fdf":5.3,"kzl0ow1j5j":9.0,"l0dag4i6si":12.1,"l1mxqe55cy":2.8,"l257z4h06x":2.8,"l5e45t44kc":6.8,"l7kv8zxlln":3.1,"l7zifjufoy":18.5,"l8h6hpvw1a":9.2,"lana5gmprc":5.9,"lcegum405g":16.8,"ldu757q5qg":7.3,"lecym2cijc":8.6,"lf5u4lrugn":7.1,"lfmsmhkwio":24.7,"lgxdc9rebq":6.6,"lizaj482eu":10.8,"lj5lws3rhb":8.4,"lohlvoclj4":6.6,"loo2xk71m9":21.4,"lqnyzrlopf":6.7,"ltew3o7png":17.2,"lv901ovdyj":2.5,"lvxd6835az":6.1,"lvyqeoj8yw":6.3,"lwfpzsdnn3":10.2,"ly9iboe44y":2.7,"lybiqnk2fx":9.3,"lza2v104ew":6.8,"lzfnosrgr3":9.7,"m0x47mbfyt":4.8,"m3nng5dqe4":9.2,"m4gpg9db1r":20.1,"m6s5mjsz8l":9.7,"m73wxgkttl":4.9,"m9j9al1040":3.4,"m9l8da9rv7":1.3,"majbtnco8b":8.4,"mbdukrb8x4":4.6,"mcw4f211f8":9.0,"mda4pkwiyj":12.9,"me9xfl1z5z":4.5,"mhks3yrx90":13.2,"mkbkmj2ndt":14.9,"mlo5459gvh":7.4,"mm885yybgy":5.3,"mmeciablxz":7.4,"mn6tszpkd0":13.5,"mn8j4j3ela":6.8,"mrrt4gl5a3":9.1,"msn78hn99i":7.6,"mt2dd6975b":11.8,"mu6unwj00w":7.1,"mucdxirqng":16.2,"mutijrnzgm":14.4,"mux3a0tlit":6.5,"mvrzwe0k9f":11.1,"mwee44x5e9":12.5,"mwpeaiv8z4":15.2,"n0lc0aw9sg":13.9,"n1iio9t6k6":5.4,"n2v4jf6lfs":8.1,"n4did5kq0o":6.0,"n4mmah4nay":9.5,"n4w2tss0qa":14.5,"n7499wzgmg":5.9,"n7bc1r337q":7.7,"n7exxcofvd":10.0,"n94t2b8t38":4.7,"n96amys168":8.1,"naqnbd87pc":6.7,"ncw48rmyjd":10.6,"ndu51vi9wo":2.2,"ndx57uy5w6":8.8,"nfmb14j8nc":9.6,"nfw1mm02ys":8.4,"ng4me0uhjj":7.4,"nm11sv7y8k":8.4,"nnjhzdxrlw":13.1,"no3gxe96wm":9.6,"no7nkprz9v":7.1,"noksu82lar":5.0,"nq39aveyze":8.1,"nrikednsqt":8.4,"nrva5j93a0":5.9,"nuzw2q8dlp":8.6,"nv6j6vwwei":4.4,"nxzfpro88v":8.2,"nzxt2qut3f":9.2,"o3nq3fbl4z":9.0,"o4ca28qmfk":10.1,"oaj1dc1koc":3.3,"ocwrerm87m":13.3,"og8i963c4l":2.1,"ohl616zvso":10.1,"okg46ywuoi":10.0,"olbc8qbzpi":3.3,"onmj922nrl":10.0,"oo1384ldjz":10.1,"ooeab3a4fb":5.5,"oohl7aefm2":11.6,"ope0d8ntit":16.6,"oqw9q94r5m":5.3,"or78tujrrz":7.1,"osr3oznljh":5.8,"otq6u3h3c7":1.9,"owsfj3nagq":1.1,"owzmrneahq":5.7,"ozmpw9zp78":8.2,"ozsd93ckvk":6.4,"p186lwgnf":7.6,"p3jl5pwi6h":8.3,"p6kucy5lw7":21.1,"p8k0nhzp2c":22.3,"p8wioxmvss":6.3,"pa415zn772":7.1,"paxc81u7v7":15.8,"pdplfb1rom":4.6,"pecgrzll58":13.6,"pfhoyxyg4q":14.4,"pfmp0an907":2.4,"pfr3g4h5g7":6.5,"ph8x1nxiqp":9.8,"phq0y08sq8":14.2,"pj0igb0r1a":7.7,"pj1w6it71z":15.9,"pl917zeuai":8.9,"pmimzy9vel":10.8,"poq44jxmp":5.5,"ptdz8eaug5":2.4,"ptndyamps5":11.3,"pu4461ihl7":2.8,"pu5e9r45dp":9.6,"pv730mgiwq":5.4,"px18eagec7":7.3,"pxdlssszr1":7.6,"pya8bfqflc":7.2,"pzjilnf0q5":6.2,"q1c3m8ajhu":8.8,"q1q3yolatp":1.8,"q2prk1uehw":5.4,"q6xlfsxc9a":8.1,"q7dntcrk6p":18.0,"q7gp5ijkpb":10.1,"q7kt2luuxw":2.4,"q82fge7gk4":12.6,"q8jprs9z9z":5.2,"qaj7q3wm58":7.2,"qapgrukvsb":6.1,"qar88c7459":14.5,"qcapmwe7ff":8.9,"qdy4g6h2ao":9.3,"qh6tlwilan":8.6,"qhashwvy99":10.6,"qhh9i3nnvb":7.4,"qjyoxksg55":6.4,"qprxd2eqgp":10.7,"qrtaicgnrb":10.4,"qsw6fmol15":7.5,"qz8rm7ninl":1.6,"qzp5mhdp1k":11.5,"r0cgqdt5gr":14.4,"r0ihht6z7b":8.5,"r0y4lyvp5j":9.4,"r1p6o89cnr":7.0,"r349fiawk0":10.9,"r4o2e6cnkk":6.9,"r5hd7ifs96":17.7,"r62c9y06rc":11.2,"r7xuwxhweo":2.8,"r86ayhr12w":7.1,"r93wm84gpg":2.5,"rai4iufrk7":6.5,"rb43ulidhz":1.4,"re3xyfrpyn":1.8,"rhdvp41qlx":6.3,"rhqghm9y2t":18.5,"ri4qojj290":10.3,"rk0k896m07":13.7,"rkf2cv5uxp":15.9,"rmk086fxhd":12.7,"rngpjvcm61":6.3,"rozv3ue63k":6.1,"rpw7xziugr":5.7,"rre89ofbm6":7.2,"rtyk4wbvh6":9.6,"rw7bjsnovz":8.2,"rz0x2yesfl":9.5,"s1355cvdsq":7.5,"s26yl253hg":7.2,"s3pwiy34ns":9.2,"s4gy9kndfn":12.1,"s5lojnfgxo":8.9,"s607n67m37":8.6,"s68lwnjq8d":11.3,"s6ruaqnwqm":11.3,"s6wht8n82n":8.4,"s77fmyettp":6.9,"s8j3kxepqi":8.5,"s8l06hnr3k":8.3,"s94p7okx56":12.3,"sapz1h4946":5.0,"sb1d4cd21x":6.0,"scizzbl6bx":4.2,"seeap4m8hv":11.4,"sjfvz7agrj":5.7,"sjz2h6gjp7":11.8,"skzagjydee":7.2,"slr8ksef30":7.8,"smx98cwq9c":9.3,"snf2f98yq2":10.2,"spt6sl42vr":12.9,"su3qf7s7j":9.4,"swbcarakr0":4.7,"syor88i3ez":11.2,"szovc3j0pm":13.7,"t0yd29jt7w":8.1,"t1rzyakxhs":4.3,"t3ia9f32lk":4.1,"t3ieej2gko":8.1,"t41ge8xmdy":11.6,"t5eavsnw7m":7.8,"t7luym5how":10.8,"t7v5dbt1ai":7.8,"tc2ozibu7z":3.4,"tfx04qk3o6":6.5,"tfzts052gm":10.6,"tg3og098sc":11.7,"tisbwv54lr":7.4,"tkxpwh4tim":5.4,"tkz2q1rydv":12.6,"tlfz8x66h6":15.0,"tltd3jw6n9":8.7,"tlyarwkn1u":10.3,"tndsi6feqo":4.8,"tqddyxc3p7":8.9,"trujt1ykuv":12.5,"tthz031291":11.8,"tvxrz84wlb":10.1,"tyj1ggv2vj":3.0,"tzh39zwdo2":4.8,"u00lmqcbdo":8.9,"u0z1w89hhd":13.6,"u2lvfvs80q":4.2,"u2x0hlcikr":14.9,"u3s1wablb1":14.9,"u5ka5zsxvs":11.5,"u9ivvkhkbj":19.0,"uamkhn1ruh":3.7,"uavfei7n1g":10.7,"uc6e05g3g2":12.4,"udqi7p5u06":11.6,"udzufziivw":8.6,"uemui3vynm":5.4,"ues7o6gu6l":10.9,"ufj231l2tp":9.0,"uia49mdvy7":8.5,"ujk2jelf2y":13.2,"ukkss25ym7":7.8,"ul7quw0f39":5.6,"ulfly92rto":6.5,"ulrqfypyci":7.1,"um13y7rtpg":5.5,"um6cnqj0wv":5.2,"un4bgh2gas":6.1,"un961fgaq":17.3,"ur5xedjmxs":7.1,"uryy00hlx8":6.5,"us4q32mkjc":5.7,"ut488ymmv4":4.9,"utjpuxhbuj":10.5,"v1nb1ayk8o":3.9,"v1r1rn57v":11.3,"v2qr3kewhc":6.6,"v5ioyrjpa0":11.4,"v5tifqsye0":9.3,"v6uuvtd0og":7.8,"v8qhhy0gnf":7.0,"v9pxstligx":6.6,"vbv92b7ti":4.1,"vdn0b43kzs":12.7,"vgbp0tr6jd":10.0,"vi9x9i7oar":5.2,"vjlg5y6qp6":4.3,"vkgc54j0e9":4.6,"vmrpyzb14x":8.6,"vnecxp2r94":13.7,"vnq0bdt3fc":15.0,"vohhubt651":7.4,"vokmrj61vk":9.8,"vp7kbpysge":5.9,"vpqeldvtyh":5.3,"vr3jkrokh":4.8,"vs0hc67798":7.2,"vs9tx4ylst":14.4,"vus9tv6lpt":13.2,"vvopunob4a":9.1,"vx5s6iwx08":3.8,"vxwq0w1qhd":14.4,"vy1497lum4":17.3,"w3l1hbz0kx":15.6,"w3y0akxh9k":3.5,"w5mu2sfoaw":7.6,"w5ruzni1bs":12.3,"w8ija7s45w":7.2,"w94l7esphq":8.9,"w9p0bmwwdw":6.7,"wa5my6e6en":7.3,"wa8ke8r376":7.7,"wcos3xppfh":7.1,"we4vy2lj5g":7.8,"wk58r451rx":1.3,"wkvsx179oi":2.8,"wm66580aog":9.3,"wmd694psby":7.3,"wmo9cjk7vo":9.6,"wn683snpy8":6.1,"wnmw5odtdb":13.6,"wp3625qo1d":11.1,"wpaf3uhkyd":14.3,"wpbwgpvarg":6.3,"wpgfev8mdf":10.0,"wqzu926a2t":5.0,"wugolv1wrc":8.4,"ww480nun3k":10.1,"wwoa3totdc":7.8,"wxc689unc8":11.3,"wy9rsv7ib8":5.9,"x3bsyf1he0":8.4,"x4wruwt2xl":6.4,"x4wv2dk1ip":7.7,"x69dnzilqr":8.6,"x8xye93w6z":13.4,"xalq8dmi43":21.2,"xbfbg1xb0l":10.5,"xbghivs8ve":15.0,"xbk0t8hqvc":9.2,"xby8f3vcfj":12.7,"xd7ehz4ae6":5.6,"xdbpgyrzw2":10.3,"xdku29irej":2.5,"xdoea69uxj":8.0,"xebd0ykq83":3.0,"xf580d6192":7.4,"xhr2yqqr9j":13.1,"xjwketpfmo":2.8,"xk7my3y5f8":9.0,"xl39mxqoab":11.6,"xl3jrt1y09":14.3,"xlv08m122e":11.6,"xo4ku5x33d":9.0,"xp50c5kxry":6.0,"xq6rqzbxt":6.2,"xr1k8fbqzo":3.4,"xs0hyfm0qh":8.6,"xuj4jcezqb":9.2,"xuk4oy6q2p":16.7,"xwa672xxey":8.4,"y3jh2thsqa":4.2,"y4h62nhdwe":14.3,"y59b5es0k4":13.3,"yat3z85eb3":2.4,"ybqcayegdg":18.2,"yc8xjslbsp":7.8,"ydzh5l93yh":9.2,"yffgjjtvh9":6.6,"yfxoc45in7":6.3,"ygmd43zkze":4.0,"yhkpm0c38s":9.4,"yhmqie60ym":9.5,"yjmyypgmm":9.6,"ylc8dm2n8g":6.9,"ynf4fvu9g9":6.9,"ynl9ej24zh":13.1,"yntbggu921":6.7,"youdc3xayx":7.3,"ypgywhkokv":9.1,"yqf4gvs6ty":1.7,"yreh8wjj3j":11.5,"yrod2tiya9":15.9,"yrti0muhae":6.8,"ysuhfg1ku4":6.0,"yxfg7y9ok0":8.4,"yxundrg6bj":8.2,"yzoq9py153":2.4,"yzoxf4fbvs":6.5,"yzzziz1gxt":12.9,"z0cz4funf5":8.6,"z0xdr5mz3m":6.5,"z1jh7wdeiw":15.2,"z1nbna8dn8":6.2,"z1rogxfffa":14.4,"z22tq54exw":2.9,"z313m7tvxj":6.5,"z4pmn9oeai":13.4,"z6dtkla1ph":6.1,"z76qv6lgu7":8.3,"z7ahaxpbeb":13.9,"zb5w7t8ys5":3.2,"zb9zu803q0":10.3,"zh6vywe8b7":3.5,"zh88k6d4yl":3.3,"zj2o1urjjj":6.1,"zj8xg10x5n":8.0,"zl4uzojfsu":8.6,"zn48in615i":14.0,"znwz980xfn":16.6,"zo2xkpi5oh":11.3,"zox5exxbqk":8.7,"zpgttbmht2":10.3,"zpv132azkl":12.1,"zshm4admih":10.8,"ztd7gw9pa2":19.3,"zwp1m8nb4g":5.7,"zzpyle2fpm":4.8};
+
+</script>
+<script>
 /* Video layer: turns every step-by-step animation into a video-style player
-   (timeline you can seek, chapters, narration with the browser's own offline voice, fullscreen),
+   (timeline you can seek, chapters, narration recorded in a natural voice, fullscreen),
    and adds SIMS.scene: illustrated "explainer video" scenes where drawn objects move between keyframes.
    Everything runs offline, no API keys. */
 (function(){
@@ -1120,21 +1260,46 @@ const IC={
 };
 const ico=(k,s)=>'<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
 
-/* ---------- narration: the browser's built-in voice (works offline on most phones and laptops) ---------- */
-const VKEY='bca-sem3-voice';
-const VO={on:false,voice:null,ok:'speechSynthesis' in window};
+/* ---------- narration ----------
+   Every caption is recorded in a natural voice: audio/<key>.mp3, where the key is a hash of the caption text and
+   window.VOICE (src/js/voice.js) lists the recordings with their length. A caption without a recording, or a
+   copy of the page without the audio folder, falls back to the best voice the device has. */
+const VKEY='bca-sem3-voice',CLIPS=window.VOICE||{};
+const TTS='speechSynthesis' in window,au=window.Audio?new Audio():null,ahead=window.Audio?new Audio():null;
+const VO={on:false,voice:null,ok:TTS||!!au};
 try{VO.on=localStorage.getItem(VKEY)==='1';}catch(e){}
-function pickVoice(){if(!VO.ok)return;const vs=speechSynthesis.getVoices();VO.voice=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
-if(VO.ok){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
-let speakingOwner=null;
-function speak(owner,text,rate,done){if(!VO.ok)return done&&done();try{speechSynthesis.cancel();}catch(e){}
+function voiceKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
+const clipOf=t=>{const k=voiceKey(t);return CLIPS[k]?{src:'audio/'+k+'.mp3',len:CLIPS[k]}:null;};
+function pickVoice(){if(!TTS)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const score=v=>(/natural|neural|premium|enhanced|siri|google/i.test(v.name)?4:0)+(/en[-_]IN/i.test(v.lang)?2:/en[-_]GB/i.test(v.lang)?1:0)-(/compact|espeak/i.test(v.name)?4:0);
+  VO.voice=vs.sort((x,y)=>score(y)-score(x))[0]||null;}
+if(TTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+let speakingOwner=null,turn=0,onClip=false;
+/* reads one caption aloud, starting `from` seconds in; done() runs once, when it has been said */
+function speak(owner,text,rate,from,done){hush();const me=++turn;speakingOwner=owner;
+  const end=()=>{if(me!==turn)return;turn++;speakingOwner=null;done();};
+  const clip=au&&clipOf(text);
+  if(!clip)return deviceVoice(text,rate,me,end);
+  if(from>=clip.len-.05)return end();
+  let fell=false;const fall=()=>{if(me!==turn||fell)return;fell=true;onClip=false;au.pause();deviceVoice(text,rate,me,end);};
+  au.onended=end;au.onerror=fall;
+  onClip=true;au.src=clip.src;au.defaultPlaybackRate=au.playbackRate=rate;
+  if(from>.25)au.onloadedmetadata=()=>{if(me===turn)au.currentTime=from;};else au.onloadedmetadata=null;
+  const p=au.play();if(p)p.catch(e=>{if(me!==turn)return;if(e.name==='NotAllowedError')end();else if(e.name!=='AbortError')fall();});
+  /* a very slow connection: do not leave the video hanging */
+  setTimeout(()=>{if(me===turn&&au.readyState<2)fall();},8000);}
+/* how far the recording has got, or null when no recording is playing */
+function spoken(owner){return onClip&&speakingOwner===owner?au.currentTime:null;}
+function deviceVoice(text,rate,me,end){if(!TTS)return end();
   const u=new SpeechSynthesisUtterance(text.replace(/[→←↑↓▲▼]/g,' ').replace(/×/g,' times ').replace(/₹\s?/g,'rupees ').replace(/CO₂/g,'C O 2'));
   if(VO.voice)u.voice=VO.voice;u.lang=VO.voice?VO.voice.lang:'en-IN';u.rate=Math.min(1.6,Math.max(.7,rate||1));
-  speakingOwner=owner;let fin=false;const end=()=>{if(fin)return;fin=true;if(speakingOwner===owner)speakingOwner=null;done&&done();};
   u.onend=end;u.onerror=end;speechSynthesis.speak(u);
   /* safety net: some browsers never fire onend */
   setTimeout(end,(text.split(' ').length/2.0+3)*1000/(u.rate||1));}
-function hush(owner){if(VO.ok&&(!owner||speakingOwner===owner)){try{speechSynthesis.cancel();}catch(e){}speakingOwner=null;}}
+function hush(owner){if(owner&&speakingOwner!==owner)return;turn++;speakingOwner=null;onClip=false;
+  if(au&&!au.paused)au.pause();if(TTS)try{speechSynthesis.cancel();}catch(e){}}
 
 /* stop every video when the page changes */
 const ALL=new Set();
@@ -1148,7 +1313,7 @@ function vplayer(el,n,render,opt){
   let texts=opt.texts;
   if(!texts){texts=[];const cap=el.querySelector('.cap');for(let k=0;k<n;k++){try{render(k,false);}catch(e){}texts.push(cap?strip(cap.innerHTML):'');}}
   let D=[],T0=[],total=0;
-  function times(){D=texts.map((x,k)=>((opt.durs&&opt.durs[k])||autoDur(x)));T0=[];total=0;D.forEach(d=>{T0.push(total);total+=d;});}
+  function times(){D=texts.map((x,k)=>{const c=clipOf(x);return Math.max((opt.durs&&opt.durs[k])||autoDur(x),c?c.len+.5:0);});T0=[];total=0;D.forEach(d=>{T0.push(total);total+=d;});}
   times();
   let i=0,t=0,playing=false,speed=1,raf=0,last=0,waitVoice=false,ended=false;
 
@@ -1163,7 +1328,7 @@ function vplayer(el,n,render,opt){
   buildSegs();
   const ctr=h('span',{class:'ctr'});
   const bSpeed=h('button',{class:'vspeed','aria-label':'Speed',title:'Speed'},'1×');
-  const bVoice=h('button',{class:'vvoice','aria-label':'Narration on or off',title:'Narration (reads the captions aloud)'});
+  const bVoice=h('button',{class:'vvoice','aria-label':'Narration on or off',title:'Narration (a voice reads the captions)'});
   const bFull=h('button',{class:'vfullb','aria-label':'Full screen',title:'Full screen'},ico('full',18));
   if(!VO.ok)bVoice.style.display='none';
   bar.append(bPlay,bPrev,bNext,time,tl,ctr,bSpeed,bVoice,bFull);el.appendChild(bar);
@@ -1186,7 +1351,8 @@ function vplayer(el,n,render,opt){
   function show(k,fromPlay,frac){const nk=Math.max(0,Math.min(n-1,k));const changed=nk!==i||frac==null||!fromPlay;
     i=nk;t=T0[i]+(frac||0)*D[i];ended=false;if(changed)render(i,!!fromPlay);
     tick();ui();if(playing&&VO.on)narrate();}
-  function narrate(){waitVoice=true;const me=i;speak(api,texts[i],speed,()=>{if(i===me)waitVoice=false;});}
+  function narrate(){waitVoice=true;const me=i;speak(api,texts[i],speed,t-T0[i],()=>{if(i===me)waitVoice=false;});
+    const nx=ahead&&i<n-1&&clipOf(texts[i+1]);if(nx){ahead.preload='auto';ahead.src=nx.src;}}
   function loop(now){if(!playing)return;if(!el.isConnected){pause();return;}
     const dt=Math.min(.1,(now-last)/1000);last=now;
     const end=T0[i]+D[i];
@@ -1194,7 +1360,8 @@ function vplayer(el,n,render,opt){
       if(VO.on&&waitVoice){t=end-0.0005;}
       else if(i<n-1){t=end;show(i+1,true,0);}
       else{t=total;ui();tick();finish();return;}
-    }else t+=dt*speed;
+    }else{const at=VO.on&&waitVoice?spoken(api):null; /* wait while a recording is still loading */
+      if(at==null||t-T0[i]<at+.35)t+=dt*speed;}
     tick();ui();raf=requestAnimationFrame(loop);}
   function play(){if(playing)return;if(ended||t>=total-0.01){show(0,true,0);}
     ALL.forEach(p=>{if(p!==api)p.pause();});
@@ -1233,6 +1400,8 @@ function vplayer(el,n,render,opt){
     else if(e.key==='f'){e.stopPropagation();bFull.onclick();}
     else if(e.key==='Escape'&&el.classList.contains('vfull')){bFull.onclick();}});
   if(opt.clickStage)opt.clickStage.addEventListener('click',toggle);
+  el.captions=()=>texts; /* tools/voice/captions.py reads these */
+  el.recordings=()=>texts.filter(Boolean).map(x=>({text:x,src:(clipOf(x)||{}).src}));
   const api={host:el,show:(k,fp)=>show(k,fp,0),stop:pause,pause,play,get i(){return i;},el:bar,
     reset(m){pause();n=m;if(!opt.texts){texts=[];const cap=el.querySelector('.cap');for(let k=0;k<n;k++){try{render(k,false);}catch(e){}texts.push(cap?strip(cap.innerHTML):'');}}times();buildSegs();show(0);}};
   ALL.add(api);
@@ -31370,6 +31539,293 @@ exam:[{q:'Q. What is an r × s contingency table? Explain how χ² and the coeff
 
 </script>
 <script>
+/* Study tools: flash cards, match game, practice test, exam writing, mistakes, revision sheets, exam planner.
+   Everything is made from the lessons already in window.LESSONS, so new or edited lessons show up here by themselves.
+   app.js calls window.TOOLS(ctx) once and sends every tool address (#tools, #cards/gc/0, ...) to open(). */
+window.TOOLS=function(ctx){
+const {A,I,h,esc,flat,byId,bySlug,LES,st,save,bump,H,SHORT,HEX,TINT,roman,modTitle,setSubj,crumbs,main,toast,confetti,plural,subjOf}=ctx;
+['cards','miss','exam','plan','best','opt'].forEach(k=>st[k]=st[k]||{});
+Object.assign(A.P,{
+  cards:'<rect x="3.5" y="7.5" width="13" height="13" rx="2"/><path d="M8 7.5v-2a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2h-2"/><path d="M7 12.5h6M7 16h3.5"/>',
+  match:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h4a3 3 0 0 1 3 3v4"/>',
+  test:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/>',
+  redo:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',
+  sheet:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  print:'<path d="M7 9V3.5h10V9M7 17H4V9h16v8h-3"/><path d="M7 14h10v6.5H7z"/>'
+});
+const TOOLS=[
+  ['cards','cards','Flash cards','Recall key words. Cards you forget come back sooner.'],
+  ['match','match','Match game','Join six words to their meanings against the clock.'],
+  ['test','test','Practice test','Mixed questions, marked at the end, with your weak topics.'],
+  ['write','pencil','Exam writing','Write an answer, then check it against the model answer.'],
+  ['mistakes','redo','My mistakes','Every question you got wrong, kept until you get it right.'],
+  ['sheet','sheet','Revision sheet','One module on one page, in book order. You can print it.'],
+  ['plan','cal','Exam planner','Set your exam dates and see what to study today.']
+];
+const nameOf=k=>TOOLS.find(t=>t[0]===k)[2];
+
+/* ---------- helpers ---------- */
+const DAY=864e5;
+const dayNo=d=>{d=d||new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const text=html=>{const d=document.createElement('template');d.innerHTML=html;return d.content.textContent.replace(/\s+/g,' ').trim();};
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const started=f=>!!(st.done[f.id]||st.seen[f.id]);
+const $=s=>main.querySelector(s),$$=s=>[...main.querySelectorAll(s)];
+let leave=[];                                   /* timers and key handlers of the open tool */
+function every(fn,ms){const t=setInterval(fn,ms);leave.push(()=>clearInterval(t));return ()=>clearInterval(t);}
+function keys(fn){const k=e=>{if(!/input|textarea|select/i.test(document.activeElement.tagName)&&!document.querySelector('.search.open'))fn(e);};document.addEventListener('keydown',k);leave.push(()=>document.removeEventListener('keydown',k));}
+/* while a round is running, fold the topic buttons away so the work fits on a phone screen */
+const focusOn=on=>main.querySelector('#tool').classList.toggle('run',on);
+function close(){leave.forEach(f=>f());leave=[];}
+
+/* ---------- scope: all subjects, a subject, a module or one lesson ---------- */
+function scopeOf(parts){
+  if(parts[0]==='l'&&bySlug[parts[1]]){const f=bySlug[parts[1]];return {f,sj:f.subj,mi:f.mi,list:[f],path:'l/'+f.slug,label:f.num+' '+f.name};}
+  const sj=subjOf(parts[0]);if(!sj)return {list:flat,path:'',label:'All subjects'};
+  const mi=/^\d+$/.test(parts[1]||'')&&sj.modules[+parts[1]]?+parts[1]:null;
+  return {sj,mi,list:flat.filter(f=>f.subj===sj&&(mi==null||f.mi===mi)),path:sj.key+(mi==null?'':'/'+mi),label:SHORT[sj.key]+(mi==null?'':', Module '+roman(sj.modules[mi],mi))};}
+const link=(tool,path)=>'#'+tool+(path?'/'+path:'');
+function picker(tool,sc,noAll){
+  let s='<div class="pick"><div class="chips" role="group" aria-label="Subject">';
+  if(!noAll)s+=`<a href="${link(tool)}" class="${sc.sj?'':'on'}">All subjects</a>`;
+  TREE.forEach(sj=>s+=`<a href="${link(tool,sj.key)}" class="${sc.sj===sj?'on':''}" style="--subj:${HEX[sj.key]}">${esc(SHORT[sj.key])}</a>`);
+  s+='</div>';
+  if(sc.sj){s+='<div class="chips" role="group" aria-label="Module">';if(!noAll)s+=`<a href="${link(tool,sc.sj.key)}" class="${sc.mi==null?'on':''}">All modules</a>`;
+    sc.sj.modules.forEach((m,mi)=>s+=`<a href="${link(tool,sc.sj.key+'/'+mi)}" class="${sc.mi===mi&&!sc.f?'on':''}">Module ${roman(m,mi)}</a>`);
+    if(sc.f)s+=`<a href="${link(tool,sc.path)}" class="on">Lesson ${esc(sc.f.num)}</a>`;s+='</div>';}
+  return s+'</div>';}
+function page(tool,sc,lead,noAll){setSubj(sc&&sc.sj?sc.sj.key:null);crumbs([['Home','#'],['Study tools','#tools'],[nameOf(tool),null]]);
+  main.innerHTML=`<section class="mhead"><h1>${nameOf(tool)}</h1><p class="lead" style="margin:0">${lead}</p></section>${sc?picker(tool,sc,noAll):''}${sc?`<p class="retopic noprint"><button class="btn ghost small">${esc(sc.label)}: change topic</button></p>`:''}<div id="tool"></div>`;
+  if(sc)$('.retopic button').onclick=()=>focusOn(false);
+  return $('#tool');}
+const from=f=>`<a class="from" href="${H(f.id)}">${esc(SHORT[f.subj.key])} ${esc(f.num)} ${esc(f.name)}</a>`;
+
+/* ---------- flash cards (each time you know a card, the gap before it returns gets longer) ---------- */
+const GAP=[0,1,3,7,16,35];
+const cardCache={};
+function cardsOf(f){return cardCache[f.id]||(cardCache[f.id]=(LES[f.id]?LES[f.id].terms||[]:[]).map(t=>({key:f.id+'|'+text(t[0]),f,a:t[0],b:t[1]})));}
+const allCards=list=>list.flatMap(cardsOf);
+const isDue=c=>st.cards[c.key]&&st.cards[c.key].d<=dayNo();
+function cardStats(list){const cs=allCards(list);let due=0,fresh=0,known=0;cs.forEach(c=>{const r=st.cards[c.key];if(!r)fresh++;else{if(r.d<=dayNo())due++;if(r.b>=3)known++;}});return {n:cs.length,due,fresh,known};}
+function grade(c,g){const r=st.cards[c.key]||{b:0};const b=g===0?0:g===1?1:Math.min(GAP.length-1,r.b+1);
+  st.cards[c.key]={b,d:dayNo()+GAP[b]};bump(1);save();}
+const gapText=n=>n===1?'tomorrow':'in '+n+' days';
+function cards(sc){
+  const box=page('cards',sc,'Say the answer in your head first. Then turn the card and be honest about it.');
+  const intro=()=>{const s=cardStats(sc.list);
+    box.innerHTML=`<div class="card"><div class="nums"><div><b>${s.due}</b><span>to review today</span></div><div><b>${s.fresh}</b><span>new cards</span></div><div><b>${s.known}</b><span>known well</span></div><div><b>${s.n}</b><span>cards in all</span></div></div>
+    <label class="tick"><input type="checkbox" id="flipSide" ${st.opt.swap?'checked':''}> Show the meaning first and let me name the word (harder)</label>
+    <p class="acts"><button class="btn primary" id="startCards">${s.due?'Start today\'s review':'Start 15 cards'} ${I('right',18)}</button></p></div>`;
+    $('#flipSide').onchange=e=>{st.opt.swap=e.target.checked;save();};$('#startCards').onclick=run;};
+  function deck(){const cs=allCards(sc.list);
+    const due=shuffle(cs.filter(isDue)),fresh=cs.filter(c=>!st.cards[c.key]);
+    const next=[...fresh.filter(c=>started(c.f)),...fresh.filter(c=>!started(c.f))];
+    let d=[...due,...next].slice(0,15);
+    if(!d.length)d=cs.slice().sort((x,y)=>st.cards[x.key].d-st.cards[y.key].d).slice(0,15);
+    return d;}
+  function run(){close();focusOn(true);const q=deck(),total=q.length,again=new Set();let known=0,open=false;
+    keys(e=>{if(!q.length)return;if(e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('a,.grades button'))return;e.preventDefault();turn();}else if(open&&/^[123]$/.test(e.key)){e.preventDefault();rate(+e.key-1);}});
+    function show(){open=false;const c=q[0],r=st.cards[c.key]||{b:0},sw=st.opt.swap;const front=sw?c.b:c.a,back=sw?c.a:c.b;
+      box.innerHTML=`<div class="runbar"><span>${total-q.length} of ${total} done</span><div class="bar"><i style="width:${100*(total-q.length)/total}%"></i></div></div>
+      <button class="bigcard${sw?' swap':''}"><span class="in"><span class="f"><span class="ct">${front}</span><small>Tap to turn</small></span><span class="b" aria-hidden="true"><span class="ct">${back}</span></span></span></button>
+      <p class="under">${from(c.f)}</p>
+      <div class="grades" hidden><button data-g="0"><b>Forgot</b><small>again in this round</small></button><button data-g="1"><b>Nearly</b><small>tomorrow</small></button><button data-g="2"><b>Knew it</b><small>${gapText(GAP[Math.min(5,r.b+1)])}</small></button></div>`;
+      $('.bigcard').onclick=turn;$$('.grades button').forEach(b=>b.onclick=()=>rate(+b.dataset.g));}
+    function turn(){open=!open;$('.bigcard').classList.toggle('flip',open);$('.bigcard .b').setAttribute('aria-hidden',!open);$('.bigcard .f').setAttribute('aria-hidden',open);if(open)$('.grades').hidden=false;}
+    function rate(g){const c=q.shift();grade(c,g);if(g===0){again.add(c);q.splice(Math.min(3,q.length),0,c);}else if(g===2&&!again.has(c))known++;
+      if(q.length)show();else end();}
+    function end(){close();focusOn(false);const l=[...again];
+      box.innerHTML=`<div class="card finish"><div class="pic">${A.ILL.done}</div><h3>Round finished</h3><p class="lead">You knew ${known} of ${total} the first time.</p>${l.length?`<div class="left"><h4>Look at these once more</h4><ul class="plain">${l.map(c=>`<li><b>${c.a}</b>: ${c.b}<br>${from(c.f)}</li>`).join('')}</ul></div>`:''}<p class="acts center"><button class="btn primary" id="more">${plural(Math.min(15,total),'more card')}</button><a class="btn ghost" href="${link('match',sc.path)}">Play the match game</a></p></div>`;
+      $('#more').onclick=run;}
+    if(total)show();}
+  if(sc.f)run();else intro();}
+
+/* ---------- match game ---------- */
+function match(sc){
+  const box=page('match',sc,'Tap a word, then tap its meaning.');
+  const pool=allCards(sc.list);
+  function run(){close();focusOn(true);const words=new Set(),means=new Set(),set=[];
+    for(const c of shuffle(pool)){const w=text(c.a).toLowerCase(),m=text(c.b).toLowerCase();if(words.has(w)||means.has(m))continue;words.add(w);means.add(m);set.push(c);if(set.length===6)break;}
+    let sel=null,left=set.length,slips=0,t0=null;
+    const col=(side,name)=>`<div class="mcol" role="group" aria-label="${name}">`+shuffle(set.map((c,i)=>i)).map(i=>`<button class="mt ${side}" data-i="${i}">${set[i][side]}</button>`).join('')+'</div>';
+    box.innerHTML=`<div class="runbar"><span id="mtime">0:00</span><span id="mslip">0 slips</span><span class="gr">${st.best[sc.path]?'Best: '+clock(st.best[sc.path]):''}</span></div><div class="mgame">${col('a','Words')}${col('b','Meanings')}</div><div id="mend"></div>`;
+    const secs=()=>t0?Math.round((Date.now()-t0)/1000):0;
+    const stop=every(()=>{$('#mtime').textContent=clock(secs());},500);
+    $$('.mt').forEach(b=>b.onclick=()=>{if(!t0)t0=Date.now();
+      if(!sel||sel.classList.contains('a')===b.classList.contains('a')){if(sel)sel.classList.remove('sel');sel=sel===b?null:b;if(sel)sel.classList.add('sel');return;}
+      const x=sel;sel=null;x.classList.remove('sel');
+      if(x.dataset.i===b.dataset.i){[x,b].forEach(e=>{e.classList.add('ok');e.disabled=true;});if(!--left)end();}
+      else{slips++;$('#mslip').textContent=plural(slips,'slip');[x,b].forEach(e=>{e.classList.add('no');setTimeout(()=>e.classList.remove('no'),450);});}});
+    function end(){stop();const s=Math.max(1,secs());$('#mtime').textContent=clock(s);const best=set.length===6&&(!st.best[sc.path]||s<st.best[sc.path]);if(best)st.best[sc.path]=s;bump(2);save();
+      $('#mend').innerHTML=`<p class="note"><b>All matched in ${clock(s)}</b> with ${plural(slips,'slip')}.${best?' That is your best time here.':''}</p><p class="acts"><button class="btn primary" id="again">Play again ${I('right',18)}</button><a class="btn ghost" href="${link('cards',sc.path)}">Flash cards</a></p>`;
+      $('#again').onclick=run;$('#mend').scrollIntoView({block:'nearest'});}
+  }
+  run();}
+
+/* ---------- multiple-choice questions ---------- */
+const questionsOf=list=>list.flatMap(f=>(LES[f.id]?LES[f.id].quiz:[]).map((q,i)=>({f,q,i,key:f.id+'#'+i})));
+const order=q=>shuffle(q.options.map((o,k)=>k));
+const letter=k=>String.fromCharCode(65+k);
+function missed(key,wrong){if(wrong)st.miss[key]=dayNo();else delete st.miss[key];}
+function test(sc){
+  const box=page('test',sc,'Like a real test: no hints while you answer. Your marks and the explanations come at the end.');
+  const pool=questionsOf(sc.list),mine=pool.filter(x=>started(x.f));
+  const sizes=[10,20,30].filter((n,i)=>!i||pool.length>=n);
+  box.innerHTML=`<div class="card"><p class="lead" style="margin-top:0">${esc(sc.label)}: ${plural(pool.length,'question')} to draw from.</p>
+    <fieldset class="opts"><legend>How many questions?</legend>${sizes.map((n,i)=>`<label class="tick"><input type="radio" name="n" value="${n}" ${i?'':'checked'}> ${Math.min(n,pool.length)}</label>`).join('')}</fieldset>
+    <label class="tick"><input type="checkbox" id="timed"> Give me one minute per question</label>
+    <label class="tick"><input type="checkbox" id="mine" ${mine.length>=5?'':'disabled'}> Only lessons I have opened (${plural(mine.length,'question')})</label>
+    <p class="acts"><button class="btn primary" id="startTest">Start the test ${I('right',18)}</button></p></div>`;
+  $('#startTest').onclick=()=>run(shuffle($('#mine').checked?mine:pool).slice(0,+$('input[name=n]:checked').value),$('#timed').checked);
+  function run(qs,timed){close();focusOn(true);qs.forEach(x=>{x.ord=order(x.q);x.got=null;});let k=0;const t0=Date.now(),limit=qs.length*60;
+    const secs=()=>Math.round((Date.now()-t0)/1000);
+    every(()=>{const e=$('#ttime');if(e)e.textContent=clock(timed?Math.max(0,limit-secs()):secs());if(timed&&secs()>=limit){toast('Time is up.');end();}},500);
+    keys(e=>{const n='abcdef'.indexOf(e.key.toLowerCase());if(n>=0&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&$$('.opt')[n])$$('.opt')[n].click();else if(e.key==='ArrowRight'&&k<qs.length-1){k++;show();}else if(e.key==='ArrowLeft'&&k){k--;show();}});
+    function show(){const x=qs[k],left=qs.filter(y=>y.got==null).length;
+      box.innerHTML=`<div class="runbar"><span>Question ${k+1} of ${qs.length}</span><div class="bar"><i style="width:${100*(qs.length-left)/qs.length}%"></i></div><span id="ttime">${clock(timed?Math.max(0,limit-secs()):secs())}</span></div>
+      <div class="card quiz"><div class="qq on"><p class="q">${x.q.q}</p>${x.ord.map((o,p)=>`<button class="opt${x.got===o?' sel':''}" aria-pressed="${x.got===o}" data-o="${o}">${letter(p)}. ${x.q.options[o]}</button>`).join('')}</div></div>
+      <div class="qnav">${qs.map((y,i)=>`<button class="${y.got!=null?'has':''}${i===k?' cur':''}" aria-label="Question ${i+1}${y.got!=null?', answered':''}">${i+1}</button>`).join('')}</div>
+      <p class="acts between"><button class="btn ghost" id="tprev" ${k?'':'disabled'}>${I('left',18)} Back</button><button class="btn ${left?'ghost':'subj'}" id="tend">Finish test</button><button class="btn primary" id="tnext" ${k<qs.length-1?'':'disabled'}>Next ${I('right',18)}</button></p><p id="tsure"></p>`;
+      $$('.opt').forEach(b=>b.onclick=()=>{x.got=+b.dataset.o;show();});
+      $$('.qnav button').forEach((b,i)=>b.onclick=()=>{k=i;show();});
+      $('#tprev').onclick=()=>{k--;show();};$('#tnext').onclick=()=>{k++;show();};
+      $('#tend').onclick=()=>{const n=qs.filter(y=>y.got==null).length;if(!n)return end();
+        $('#tsure').innerHTML=`<span class="note" style="display:block">You have not answered ${plural(n,'question')}. <button class="btn ghost" id="tyes">Finish anyway</button></span>`;$('#tyes').onclick=end;};}
+    function end(){close();focusOn(false);const good=qs.filter(x=>x.got===x.q.answer),bad=qs.filter(x=>x.got!==x.q.answer);
+      good.forEach(x=>missed(x.key,false));bad.forEach(x=>missed(x.key,true));bump(qs.length);save();
+      const weak=[...new Set(bad.map(x=>x.f))].sort((a,b)=>a.k-b.k),pct=Math.round(100*good.length/qs.length);
+      const by=new Map();qs.forEach(x=>{const n=SHORT[x.f.subj.key]+', Module '+roman(x.f.mod,x.f.mi);const r=by.get(n)||[0,0];r[1]++;if(x.got===x.q.answer)r[0]++;by.set(n,r);});
+      box.innerHTML=`<div class="card"><div class="nums"><div><b>${good.length} / ${qs.length}</b><span>correct</span></div><div><b>${pct}%</b><span>score</span></div><div><b>${clock(Math.min(secs(),timed?limit:Infinity))}</b><span>time used</span></div></div>
+      ${by.size>1?`<table class="t"><tr><th>Module</th><th>Correct</th></tr>${[...by].map(([n,r])=>`<tr><td>${esc(n)}</td><td>${r[0]} of ${r[1]}</td></tr>`).join('')}</table>`:''}
+      ${weak.length?`<h3>Study these again</h3><ul class="plain">${weak.map(f=>`<li>${from(f)}</li>`).join('')}</ul>`:'<p class="note"><b>Full marks.</b> Try a longer test or another module.</p>'}
+      <p class="acts"><button class="btn primary" id="tagain">Take another test</button>${bad.length?'<a class="btn ghost" href="#mistakes">Practise my mistakes</a>':''}</p></div>
+      ${bad.length?`<h2>What went wrong</h2>${bad.map(x=>`<div class="card fix"><p class="q">${x.q.q}</p>${x.got==null?'<p>You did not answer this one.</p>':`<p class="was no"><b>You chose:</b> ${x.q.options[x.got]}</p>${x.q.miss&&x.q.miss[x.got]?`<p><b>What you missed:</b> ${x.q.miss[x.got]}</p>`:''}`}<p class="was ok"><b>Correct answer:</b> ${x.q.options[x.q.answer]}</p><p>${x.q.explain}</p><p class="under">${from(x.f)}</p></div>`).join('')}`:''}`;
+      if(pct===100)confetti();$('#tagain').onclick=()=>test(sc);window.scrollTo(0,0);}
+    show();}}
+
+/* ---------- mistakes ---------- */
+const mistakeList=list=>questionsOf(list).filter(x=>st.miss[x.key]!=null);
+function mistakes(sc){
+  const box=page('mistakes',sc,'Wrong answers from lesson quizzes and practice tests wait here. Get one right and it leaves the list.');
+  const todo=shuffle(mistakeList(sc.list)),total=todo.length;let fixed=0;
+  if(!total){box.innerHTML=`<div class="card"><h3 style="margin-top:0">Nothing to fix here</h3><p class="lead">When you get a question wrong in a lesson quiz or a practice test, it will be saved here for you.</p><p class="acts"><a class="btn primary" href="${link('test',sc.path)}">Take a practice test ${I('right',18)}</a></p></div>`;return;}
+  function show(){const x=todo.shift();focusOn(!!x);
+    if(!x){box.innerHTML=`<div class="card finish"><div class="pic">${A.ILL.done}</div><h3>${fixed} of ${total} fixed</h3><p class="lead">${fixed<total?'The others stay here, so you can try them again later.':'Your mistakes list is empty here.'}</p><p class="acts center">${fixed<total?'<button class="btn primary" id="retry">Try the rest again</button>':''}<a class="btn ghost" href="#tools">All study tools</a></p></div>`;if($('#retry'))$('#retry').onclick=()=>mistakes(sc);return;}
+    const ord=order(x.q);let first=true;
+    box.innerHTML=`<div class="runbar"><span>${total-todo.length} of ${total}</span><div class="bar"><i style="width:${100*(total-todo.length-1)/total}%"></i></div><span>${fixed} fixed</span></div><div class="card quiz"><div class="qq on"><p class="q">${x.q.q}</p>${ord.map((o,p)=>`<button class="opt" data-o="${o}">${letter(p)}. ${x.q.options[o]}</button>`).join('')}<div class="fb" role="status"></div></div><p class="under">${from(x.f)}</p></div>`;
+    $$('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o,ok=o===x.q.answer,fb=$('.fb');b.classList.add(ok?'right':'wrong');fb.className='fb '+(ok?'ok':'no');
+      if(ok){if(first){fixed++;missed(x.key,false);}bump(1);save();$$('.opt').forEach(y=>y.disabled=true);
+        fb.innerHTML=`<b>Correct.</b> ${x.q.explain}${first?'':' It stays in your list, so you can prove it next time.'}<div><button class="btn primary" id="mnext">${todo.length?'Next question':'Finish'} ${I('right',18)}</button></div>`;$('#mnext').onclick=show;}
+      else{first=false;b.disabled=true;fb.innerHTML=`<b>What you missed:</b> ${(x.q.miss&&x.q.miss[o])||''} <br>Try again: think about ${x.q.hint||'the big idea'}.`;}});}
+  show();}
+
+/* ---------- exam writing ---------- */
+const marksOf=x=>+(/\d+/.exec(x.marks)||[5])[0];
+const examOf=list=>list.flatMap(f=>(LES[f.id]?LES[f.id].exam:[]).map((x,i)=>({f,x,i,m:marksOf(x),q:x.q.replace(/^\s*Q\.?\s*/,''),key:f.id+'#'+i})));
+const BAND={s:['Short (2 to 4 marks)',m=>m<=4],m:['Medium (5 to 7 marks)',m=>m>=5&&m<=7],l:['Long (8 to 10 marks)',m=>m>=8]};
+const GENERIC=/^(example|solution|formulas?|note|conclusion|definition|diagram|given|answer|steps?|step \d+|merits|demerits|advantages|disadvantages|benefits|types|features|uses|and|or|not|the|yes|no|working|result|output|syntax|program|code|meaning|difference|comparison|explanation)$/i;
+/* the bold words of the model answer are its key points; very short answers fall back to the lesson's key words */
+function pointsOf(x){const d=document.createElement('template');d.innerHTML=x.x.a;const seen=new Set(),out=[];
+  const add=t=>{t=t.replace(/\s+/g,' ').replace(/^[\s(\d.)]+(?=[A-Za-z])|[\s:.,;]+$/g,'').trim();const k=t.toLowerCase();if(!/[a-z]{2}/i.test(t)||t.length>70||GENERIC.test(t)||seen.has(k))return;seen.add(k);out.push(t);};
+  d.content.querySelectorAll('b,strong').forEach(b=>add(b.textContent));
+  if(out.length<3){const body=d.content.textContent.toLowerCase();(LES[x.f.id].terms||[]).forEach(t=>{const w=text(t[0]);if(body.includes(w.toLowerCase()))add(w);});}
+  return out.slice(0,14);}
+const stem=w=>w.replace(/^(.{4,}?)(ations?|ings?|ions?|ments?|ed|ers?|es|ly|e|s)$/,'$1');   /* minimise, minimising, minimised all match */
+const wordsIn=t=>t.toLowerCase().match(/[a-z0-9]+/g)||[];
+function mentions(ans,point){const have=wordsIn(ans).map(stem);const need=wordsIn(point).filter(w=>w.length>2&&!/^(the|and|for|with|from|are|its|into|that|this)$/.test(w));const n=need.length?need:wordsIn(point);return n.length>0&&n.every(w=>have.includes(stem(w)));}
+function write(sc){
+  const box=page('write',sc,'Writing the answer yourself is the best practice for a written exam. You can type here or use paper.');
+  const pool=examOf(sc.list);let band=st.opt.band&&BAND[st.opt.band]?st.opt.band:'m';
+  if(!pool.some(x=>BAND[band][1](x.m)))band=Object.keys(BAND).find(b=>pool.some(x=>BAND[b][1](x.m)));
+  function menu(){close();focusOn(false);
+    const want=[['s',5,'short'],['m',4,'medium'],['l',2,'long']].map(([b,n,w])=>[Math.min(n,new Set(pool.filter(x=>BAND[b][1](x.m)).map(x=>x.f.id)).size),w]).filter(x=>x[0]).map(x=>x.join(' '));
+    box.innerHTML=`<div class="card"><h3 style="margin-top:0">One question</h3><fieldset class="opts"><legend>What length?</legend>${Object.keys(BAND).map(b=>{const n=pool.filter(x=>BAND[b][1](x.m)).length;return `<label class="tick"><input type="radio" name="band" value="${b}" ${b===band?'checked':''} ${n?'':'disabled'}> ${BAND[b][0]}, ${plural(n,'question')}</label>`;}).join('')}</fieldset><p class="acts"><button class="btn primary" id="one">Give me a question ${I('right',18)}</button></p></div>
+    ${sc.f?'':`<div class="card"><h3 style="margin-top:0">A full question paper</h3><p class="lead">${want.join(', ').replace(/, ([^,]*)$/,' and $1')} questions from ${esc(sc.label)}. Print it, or write on paper and open each answer to check. This is practice, not the official Amity paper pattern.</p><p class="acts"><button class="btn" id="paper">Make a question paper</button></p></div>`}`;
+    $$('input[name=band]').forEach(r=>r.onchange=()=>{band=st.opt.band=r.value;save();});
+    $('#one').onclick=()=>one();if($('#paper'))$('#paper').onclick=paper;}
+  let lastKey=null;
+  function one(){close();focusOn(true);const c=pool.filter(x=>BAND[band][1](x.m)&&(x.key!==lastKey));
+    const list=c.length?c:pool.filter(x=>BAND[band][1](x.m));
+    /* never tried first, then the ones that need more work */
+    const rank=x=>{const r=st.exam[x.key];return !r||r.r==null?0:r.r===2?2:1;};const best=Math.min(...list.map(rank));
+    const x=shuffle(list.filter(y=>rank(y)===best))[0];lastKey=x.key;const rec=()=>st.exam[x.key]=st.exam[x.key]||{};let left=x.m*108;const old=(st.exam[x.key]||{}).t||'';
+    box.innerHTML=`<div class="card"><p class="under" style="margin-top:0">${from(x.f)}</p><h3 class="eq">${x.q} <span class="mk">${x.m} marks</span></h3>
+      <div class="runbar"><span>Suggested time: about ${Math.round(x.m*1.8)} minutes</span><button class="btn ghost small" id="tgo">${I('clock',16)} Start timer</button><b id="etime"></b></div>
+      <textarea id="ans" rows="10" aria-label="Your answer" placeholder="Write your answer here, or on paper.">${esc(old)}</textarea>
+      <p class="acts"><button class="btn primary" id="check">Check my answer</button><button class="btn ghost" id="other">Another question</button><button class="btn ghost" id="back">Change length</button></p><div id="model"></div></div>`;
+    let ticking=null;$('#tgo').onclick=()=>{if(ticking)return;const until=Date.now()+left*1000;$('#tgo').hidden=true;const f=()=>{left=Math.max(0,Math.round((until-Date.now())/1000));$('#etime').textContent=clock(left);if(!left){ticking();toast('Time is up. Finish your line and check it.');}};ticking=every(f,500);f();};
+    let sv;$('#ans').oninput=e=>{const v=e.target.value;clearTimeout(sv);sv=setTimeout(()=>{rec().t=v.slice(0,6000);save();},400);};
+    leave.push(()=>{const a=$('#ans');if(a&&a.value!==old){rec().t=a.value.slice(0,6000);save();}});
+    $('#other').onclick=one;$('#back').onclick=menu;
+    $('#check').onclick=()=>{if(ticking)ticking();const a=$('#ans').value,pts=pointsOf(x),hit=pts.map(p=>mentions(a,p)),typed=a.trim().length>0;
+      $('#model').innerHTML=`${pts.length?`<h4>Did you cover these points?</h4><p class="lead">${typed?`${hit.filter(Boolean).length} of ${pts.length} were found in what you typed. This only looks for the words, so tick any you wrote in another way.`:'Tick each point that is in your answer.'}</p><div class="points2">${pts.map((p,i)=>`<label class="tick"><input type="checkbox" ${hit[i]?'checked':''}> ${esc(p)}</label>`).join('')}</div>`:''}
+        <h4>Model answer</h4><div class="exam"><div class="ans">${x.x.a}</div></div><h4>How did it go?</h4><p class="acts"><button class="btn ghost" data-r="0">Need to learn it</button><button class="btn ghost" data-r="1">Missed some points</button><button class="btn ghost" data-r="2">I can write this</button></p>`;
+      $('#check').disabled=true;$('#model').scrollIntoView({block:'start'});
+      $$('[data-r]').forEach(b=>b.onclick=()=>{rec().r=+b.dataset.r;bump(3);save();toast(+b.dataset.r===2?'Saved. Well done.':'Saved. This question will come back.');one();window.scrollTo(0,0);});};}
+  function paper(){close();focusOn(true);const used=new Set();
+    /* one question per lesson; long ones are picked first because fewer lessons have them */
+    const pick=(b,n)=>{const r=[];for(const x of shuffle(pool)){if(r.length<n&&BAND[b][1](x.m)&&!used.has(x.f.id)){used.add(x.f.id);r.push(x);}}return r;};
+    const secs=[['l',2],['m',4],['s',5]].map(([b,n])=>[b,pick(b,n)]).reverse().filter(s=>s[1].length);
+    const all=secs.flatMap(s=>s[1]),tot=all.reduce((a,x)=>a+x.m,0);let n=0;
+    box.innerHTML=`<div class="card paper"><h3 style="margin:0">Practice paper: ${esc(sc.label)}</h3><p class="lead">${tot} marks. Suggested time: about ${Math.round(tot*1.8/5)*5} minutes.</p>${secs.map(([b,l],i)=>`<h4>Section ${letter(i)}: ${BAND[b][0].split(' (')[0]} questions</h4>${l.map(x=>`<div class="pq"><p><b>${++n}.</b> ${x.q} <span class="mk">${x.m} marks</span></p><details><summary>Show answer</summary><div class="exam"><div class="ans">${x.x.a}</div></div><p class="under">${from(x.f)}</p></details></div>`).join('')}`).join('')}<p class="acts noprint"><button class="btn" id="print">${I('print',18)} Print the questions</button><button class="btn ghost" id="newp">New paper</button><button class="btn ghost" id="back">Back</button></p></div>`;
+    $('#print').onclick=()=>window.print();$('#newp').onclick=()=>{paper();window.scrollTo(0,0);};$('#back').onclick=menu;}
+  menu();}
+
+/* ---------- revision sheet ---------- */
+function sheet(sc){
+  if(sc.f||!sc.sj||sc.mi==null){const l=st.last&&byId[st.last],sj=sc.sj||(l?l.subj:TREE[0]);sc=scopeOf([sj.key,String(sc.mi!=null?sc.mi:l&&l.subj===sj?l.mi:0)]);}
+  const box=page('sheet',sc,'Every part of the module in book order: the idea, the key words and the line to remember.',true);
+  const m=sc.sj.modules[sc.mi];
+  box.innerHTML=`<p class="acts noprint"><button class="btn ghost" id="hide" aria-pressed="false">Hide the meanings</button><button class="btn ghost" id="print">${I('print',18)} Print</button></p><div class="card rsheet"><p class="eyebrow">${esc(sc.sj.name)}</p><h2>Module ${roman(m,sc.mi)}: ${esc(modTitle(m))}</h2>
+  ${m.topics.map((t,ti)=>`<h3>${esc(t.num)} ${esc(t.name)}</h3>${sc.list.filter(f=>f.ti===ti).map(f=>{const L=LES[f.id];if(!L)return '';return `<section><h4><a href="${H(f.id)}">${esc(f.num)} ${esc(f.name)}</a></h4><p>${L.core}</p><dl>${(L.terms||[]).map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>${L.compare.rule?`<p class="rem"><b>Remember:</b> ${L.compare.rule}</p>`:''}</section>`;}).join('')}`).join('')}</div>`;
+  const sh=$('.rsheet');
+  $('#hide').onclick=e=>{const on=sh.classList.toggle('cover');e.target.textContent=on?'Show the meanings':'Hide the meanings';e.target.setAttribute('aria-pressed',on);sh.querySelectorAll('dd').forEach(d=>{d.classList.remove('peek');if(on){d.tabIndex=0;d.setAttribute('role','button');}else{d.removeAttribute('tabindex');d.removeAttribute('role');}});if(on)toast('Say the meaning, then tap it to check.');};
+  sh.onclick=e=>{const d=e.target.closest('dd');if(d&&sh.classList.contains('cover'))d.classList.toggle('peek');};
+  sh.onkeydown=e=>{if(e.target.tagName==='DD'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}};
+  $('#print').onclick=()=>window.print();}
+
+/* ---------- exam planner ---------- */
+const parseDay=s=>{const p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return p?dayNo(new Date(+p[1],p[2]-1,+p[3])):null;};
+/* finish the lessons in the first four fifths of the days and keep the rest for revision.
+   The first revision day is fixed when the date is set, so it does not slide towards the exam. */
+const revStart=(d,t0)=>d-(d>t0?Math.max(1,Math.round((d-t0)/5)):0);
+function planFor(sj){const d=parseDay(st.plan[sj.key]);if(d==null)return null;const all=flat.filter(f=>f.subj===sj&&LES[f.id]),t0=dayNo();
+  const madeToday=all.filter(f=>st.done[f.id]&&dayNo(new Date(st.done[f.id]))===t0).length,todo=all.filter(f=>!st.done[f.id]);
+  const days=d-t0,rs=st.plan[sj.key+':rev']||revStart(d,t0);
+  const late=t0>=rs,rev=late?0:d-rs,learn=Math.max(1,late?days:rs-t0);   /* late: share what is left over all the days left */
+  const goal=Math.ceil((todo.length+madeToday)/learn);
+  return {sj,days,rev,left:todo.length,goal,today:days>0?todo.slice(0,Math.max(0,goal-madeToday)):[],madeToday};}
+function plan(){
+  const box=page('plan',null,'Add your exam dates. The planner shares the lessons over the days you have and keeps the last days free for revision.');
+  function draw(){const ps=TREE.map(planFor);const on=ps.filter(Boolean).filter(p=>p.days>=0).sort((a,b)=>a.days-b.days);
+    const due=cardStats(flat).due,miss=mistakeList(flat).length;
+    const say=p=>{if(!p)return 'No date yet';if(p.days<0)return 'This exam is over';const w=p.days===0?'Exam is today':p.days===1?'Exam is tomorrow':p.days+' days left';if(!p.left)return w+'. All lessons studied, so revise now.';return w+'. '+plural(p.left,'lesson')+' left'+(p.days?`, about ${p.goal} a day${p.rev?`, then ${plural(p.rev,'day')} to revise`:''}.`:'.');};
+    box.innerHTML=`<div class="card"><h3 style="margin-top:0">Exam dates</h3>${TREE.map((sj,i)=>`<div class="pdate" style="--subj:${HEX[sj.key]}"><label for="d-${sj.key}"><b>${esc(sj.name)}</b><small>${say(ps[i])}</small></label><input type="date" id="d-${sj.key}" data-s="${sj.key}" value="${esc(st.plan[sj.key]||'')}"></div>`).join('')}</div>
+    <div class="card"><h3 style="margin-top:0">Today</h3>${on.length||due||miss?`<ul class="plain today">${due?`<li><a href="#cards">Review ${plural(due,'flash card')}</a></li>`:''}${miss?`<li><a href="#mistakes">Fix ${plural(miss,'mistake')}</a></li>`:''}${on.map(p=>`<li style="--subj:${HEX[p.sj.key]}"><b>${esc(SHORT[p.sj.key])}</b> ${p.today.length?`<span>${plural(p.today.length,'lesson')}${p.madeToday?` more (${p.madeToday} done today)`:''}</span><ol>${p.today.slice(0,6).map(f=>`<li><a href="${H(f.id)}">${esc(f.num)} ${esc(f.name)}</a></li>`).join('')}</ol>${p.today.length>6?`<small>and ${p.today.length-6} more after these</small>`:''}`:!p.left||p.days===0?`<span>Revise: <a href="${link('sheet',p.sj.key+'/0')}">revision sheets</a>, <a href="${link('test',p.sj.key)}">practice test</a></span>`:`<span>Done for today. ${plural(p.madeToday,'lesson')} studied.</span>`}</li>`).join('')}</ul>`:'<p class="lead" style="margin:0">Add an exam date above and your list for today will show here.</p>'}</div>`;
+    $$('input[type=date]').forEach(i=>i.onchange=()=>{const k=i.dataset.s,d=parseDay(i.value);if(d!=null){st.plan[k]=i.value;st.plan[k+':rev']=revStart(d,dayNo());}else{delete st.plan[k];delete st.plan[k+':rev'];}save();draw();});}
+  draw();}
+
+/* ---------- list of tools + blocks used on other pages ---------- */
+function status(k){if(k==='cards'){const d=cardStats(flat).due;return d?d+' to review today':'';}if(k==='mistakes'){const n=mistakeList(flat).length;return n?n+' to fix':'';}
+  if(k==='plan'){const p=TREE.map(planFor).filter(p=>p&&p.days>=0).sort((a,b)=>a.days-b.days)[0];return p?SHORT[p.sj.key]+' exam '+(p.days===0?'is today':p.days===1?'is tomorrow':'in '+p.days+' days'):'';}return '';}
+const grid=()=>`<div class="tools">${TOOLS.map(([k,ic,n,d])=>{const s=status(k);return `<a class="tcard" href="#${k}"><span class="tic">${I(ic,24)}</span><span><b>${n}</b><small>${d}</small>${s?`<em>${esc(s)}</em>`:''}</span></a>`;}).join('')}</div>`;
+function index(){setSubj(null);crumbs([['Home','#'],['Study tools',null]]);
+  main.innerHTML=`<section class="mhead"><h1>Study tools</h1><p class="lead" style="margin:0">Use these after a lesson, and again before the exam. Every card and question comes from your lessons.</p></section>${grid()}`;}
+const row=(path,ks)=>`<div class="toolrow">${ks.map(k=>{const t=TOOLS.find(x=>x[0]===k);return `<a class="btn ghost" href="${link(k,path)}">${I(t[1],18)} ${t[2]}</a>`;}).join('')}</div>`;
+
+const PAGES={cards,match,test,write,mistakes,sheet,plan};
+return {
+  open(raw){close();if(raw==='tools'){index();return true;}const p=raw.split('/');if(!Object.prototype.hasOwnProperty.call(PAGES,p[0]))return false;PAGES[p[0]](scopeOf(p.slice(1)));return true;},
+  homeBlock:()=>`<div class="h2row" style="margin-top:34px"><h2>Study tools</h2><span>made from your lessons</span></div>${grid()}`,
+  row,
+  missed:(id,i)=>missed(id+'#'+i,true)
+};
+};
+
+</script>
+<script>
 /* App: home > subject > module > topic drill-down, step-by-step lessons, search, progress (localStorage). */
 (function(){
 const {h,esc}=window.UI;const A=window.ART;const I=A.icon;
@@ -31423,13 +31879,18 @@ function deEmoji(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
   list.forEach(n=>{const span=document.createElement('span');span.innerHTML=esc(n.nodeValue).replace(A.EMO_RX,(m,e)=>'<span class="emo">'+I(A.EMO[e],17)+'</span>');n.replaceWith(...span.childNodes);});}
 new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&!n.closest('svg'))deEmoji(n);else if(n.nodeType===3&&n.parentNode&&!n.parentNode.closest('svg,.emo')){A.EMO_RX.lastIndex=0;if(A.EMO_RX.test(n.nodeValue))deEmoji(n.parentNode);}}));}).observe(main,{childList:true,subtree:true});
 
+/* ---------- study tools (tools.js) ---------- */
+const TL=window.TOOLS({A,I,h,esc,flat,byId,bySlug,LES,st,save,bump,H,SHORT,HEX,TINT,roman,modTitle,setSubj,crumbs,main,toast,confetti,plural,subjOf});
+$('#openTools').innerHTML=I('cards',18)+'<span>Tools</span>';
+
 /* ---------- routing ---------- */
 let cur=null;
 function route(){
   const raw=decodeURIComponent(location.hash.slice(1));
   main.classList.remove('enter');void main.offsetWidth;if(!RM)main.classList.add('enter');
   let m;
-  if((m=/^map-(\w+?)(?:-(\d+))?$/.exec(raw))&&subjOf(m[1])){cur=null;mindMap(subjOf(m[1]),m[2]!=null&&subjOf(m[1]).modules[+m[2]]?+m[2]:null);}
+  if(TL.open(raw))cur=null;
+  else if((m=/^map-(\w+?)(?:-(\d+))?$/.exec(raw))&&subjOf(m[1])){cur=null;mindMap(subjOf(m[1]),m[2]!=null&&subjOf(m[1]).modules[+m[2]]?+m[2]:null);}
   else if((m=/^s-(\w+)$/.exec(raw))&&subjOf(m[1])){cur=null;subjectPage(subjOf(m[1]));}
   else if((m=/^m-(\w+)-(\d+)$/.exec(raw))&&subjOf(m[1])&&subjOf(m[1]).modules[+m[2]]){cur=null;modulePage(subjOf(m[1]),+m[2]);}
   else{const f=bySlug[raw]||byId[raw.replace(/^\//,'')];
@@ -31448,7 +31909,7 @@ function home(){setSubj(null);crumbs([]);
   TREE.forEach(sj=>{const c=count(flat.filter(f=>f.subj===sj));
     s+=`<a class="scard" href="#s-${sj.key}" style="--subj:${HEX[sj.key]};--tint:${TINT[sj.key]}"><div class="pic">${A.ILL[sj.key]||''}</div><div class="body"><h3>${esc(sj.name)}</h3><div class="meta">${sj.code} · ${sj.modules.length} modules · ${plural(c.r,'lesson')} ready</div>
     <div class="foot">${bar(100*c.d/c.n)}<span>${c.d}/${c.n}</span></div></div></a>`;});
-  s+='</div>';
+  s+='</div>'+TL.homeBlock();
   const gaps=flat.filter(f=>f.note).map(f=>`<li><a href="${H(f.id)}">${esc(f.subj.name)} ${esc(f.num)}</a>: ${esc(f.note)}</li>`)
     .concat(TREE.flatMap(t=>t.modules.filter(m=>m.note).map(m=>`<li>${esc(t.name)} ${esc(m.name)}: ${esc(m.note)}</li>`)))
     .concat(TREE.flatMap(t=>t.modules.flatMap(m=>m.topics.filter(x=>x.note).map(x=>`<li>${esc(t.name)} ${esc(x.num)} ${esc(x.name)}: ${esc(x.note)}</li>`))))
@@ -31459,7 +31920,7 @@ function home(){setSubj(null);crumbs([]);
 /* ---------- subject ---------- */
 function subjectPage(sj){setSubj(sj.key);crumbs([['Home','#'],[SHORT[sj.key],null]]);
   const all=flat.filter(f=>f.subj===sj),c=count(all);
-  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p><p><a class="btn" href="#map-${sj.key}">See the whole subject as a mind map ${I('right',18)}</a></p></div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
+  let s=`<section class="shead"><div><p class="eyebrow">${sj.code}</p><h1>${esc(sj.name)}</h1><p class="lead">${sj.modules.length} modules · ${c.n} subtopics · ${plural(c.r,'lesson')} ready · ${c.d} studied</p><p><a class="btn" href="#map-${sj.key}">See the whole subject as a mind map ${I('right',18)}</a></p>${TL.row(sj.key,['cards','test','write'])}</div><div class="pic">${A.ILL[sj.key]}</div></section><div class="mods">`;
   sj.modules.forEach((m,mi)=>{const mc=count(all.filter(f=>f.mod===m));
     s+=`<a class="mod" href="#m-${sj.key}-${mi}"><div class="rn">${roman(m,mi)}</div><div><h3>${esc(modTitle(m))}${m.note?' <span class="flag">check title</span>':''}</h3><div class="meta">${plural(m.topics.length,'topic')} · ${mc.n} subtopics${mc.r?` · <span class="ready">${plural(mc.r,'lesson')} ready</span>`:''}</div>${bar(100*mc.d/mc.n)}</div><span class="arrow">${I('right',22)}</span></a>`;});
   main.innerHTML=s+'</div>';}
@@ -31473,7 +31934,7 @@ function modulePage(sj,mi){setSubj(sj.key);const m=sj.modules[mi];
   const all=flat.filter(f=>f.subj===sj&&f.mi===mi),c=count(all);
   const okey='mod:'+sj.key+mi;let open=st.open[okey];
   if(open==null){const l=st.last&&byId[st.last];open=l&&l.subj===sj&&l.mi===mi?l.ti:Math.max(0,m.topics.findIndex(t=>t.subs.some(x=>!st.done[x.id])));}
-  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p><p style="margin:12px 0 0"><a class="btn ghost" href="#map-${sj.key}-${mi}">Mind map of this module</a></p></section><div class="topics">`;
+  let s=`<section class="mhead"><p class="eyebrow">${esc(sj.name)} · Module ${roman(m,mi)}</p><h1>${esc(modTitle(m))}</h1><p class="lead" style="margin:0">${plural(m.topics.length,'topic')} · ${c.n} subtopics · ${plural(c.r,'lesson')} ready. Open a topic to see its parts.</p><p style="margin:12px 0 0"><a class="btn ghost" href="#map-${sj.key}-${mi}">Mind map of this module</a></p>${TL.row(sj.key+'/'+mi,['cards','match','test','write','sheet'])}</section><div class="topics">`;
   m.topics.forEach((t,ti)=>{const tc=count(all.filter(f=>f.ti===ti));
     s+=`<div class="topic${ti===open?' open':''}" data-ti="${ti}"><button aria-expanded="${ti===open}"><span class="tn">${esc(t.num)}</span><span><h3>${esc(t.name)}</h3><span class="meta">${plural(tc.n,'part')}${tc.r?' · '+tc.r+' ready':''}${tc.d?' · '+tc.d+' studied':''}</span></span><span class="chev">${I('down',22)}</span></button>
     <div class="subs"><div><ol>${flat.filter(f=>f.subj===sj&&f.mi===mi&&f.ti===ti).map(subRow).join('')}</ol></div></div></div>`;});
@@ -31564,7 +32025,7 @@ function showLesson(f){
   const lab=()=>{db.innerHTML=st.done[id]?I('check',18)+' Marked as studied (tap to undo)':'Mark this subtopic as studied';db.className='btn'+(st.done[id]?' done':' subj');};lab();
   db.onclick=()=>{if(st.done[id])delete st.done[id];else{st.done[id]=Date.now();bump(2);confetti();toast('Saved. '+esc(f.num)+' is marked as studied.');}save();lab();updateTop();};
   ex.onclick=()=>{sw(true);window.scrollTo({top:0,behavior:RM?'auto':'smooth'});};
-  fin.querySelector('.acts').append(db,ex);s7.appendChild(fin);s7.insertAdjacentHTML('beforeend',navBtns(f));
+  fin.querySelector('.acts').append(db,ex);s7.appendChild(fin);fin.insertAdjacentHTML('beforeend','<p class="lead" style="margin:20px 0 0">Make it stick:</p>'+TL.row('l/'+f.slug,['cards','match','write']));s7.insertAdjacentHTML('beforeend',navBtns(f));
 
   // step footers
   boxes.forEach((b,i)=>{if(i===7)return;const ft=h('div',{class:'foot'});
@@ -31612,7 +32073,7 @@ function renderQuiz(el,qs,id,onEnd){
     const order=qq.options.map((o,k)=>k).sort(()=>Math.random()-.5);
     order.forEach((oi,pos)=>{const b=h('button',{class:'opt'});b.innerHTML=String.fromCharCode(65+pos)+'. '+qq.options[oi];d.appendChild(b);
       b.onclick=()=>{d.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));void b.offsetWidth;const ok=oi===qq.answer;b.classList.add(ok?'right':'wrong');
-        if(first[qi]==null)first[qi]=ok;
+        if(first[qi]==null){first[qi]=ok;if(!ok)TL.missed(id,qi);}
         fb.className='fb '+(ok?'ok':'no');
         fb.innerHTML=ok?'✔ Correct. '+qq.explain:'✘ Not quite. <b>What you missed:</b> '+((qq.miss&&qq.miss[oi])||'')+' <br>Try again: think about '+(qq.hint||'the big idea')+'.';
         if(ok){const nb=h('button',{class:'btn primary qnext'},qi<qs.length-1?'Next question '+I('right',18):'Finish the lesson '+I('right',18));nb.onclick=()=>qi<qs.length-1?show(qi+1):onEnd();fb.appendChild(h('div',null,'')).appendChild(nb);}
